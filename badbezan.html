@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اسکنر بادبزن فیوچرز</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#0b1220;color:#e8faff}
+body{margin:0;padding:clamp(16px,4vw,42px);max-width:1500px;margin-inline:auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:23px;margin:0}button{font:inherit;color:inherit;cursor:pointer;background:#11243c;border:1px solid #294764;border-radius:8px;padding:10px}
+main{display:grid;grid-template-columns:minmax(215px,275px) minmax(0,1fr);gap:14px}
+aside,section{background:#101b2c;border:1px solid #243951;border-radius:12px;padding:14px}
+aside{max-height:640px;overflow:auto}aside button{display:flex;width:100%;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;text-align:right}
+aside button[aria-current=true]{border-color:#27d5ff;background:#173451}
+small,#details{color:#a7c6df;font-size:12px}#details{margin:5px 0 12px}canvas{width:100%;height:clamp(270px,55vh,530px);display:block;border-radius:8px;background:#0a1322}
+h2{font-size:17px;margin:0}.muted{color:#a7c6df;line-height:1.8}
+@media(max-width:720px){main{display:flex;flex-direction:column}aside{max-height:230px}}
+</style>
+</head><body><header><h1>اسکنر بادبزن فیوچرز</h1><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<label>تایم‌فریم <select id="tf" style="font:inherit"><option value="15m">۱۵ دقیقه</option><option value="1h" selected="">۱ ساعت</option><option value="4h">۴ ساعت</option><option value="1d">۱ روز</option></select></label>
+<label>کندل قبلی <input id="hist" title="زیر ۵۰۰ هزینهٔ درخواست کمتری دارد" type="number" min="30" max="1500" step="10" value="480" style="width:60px"></label>
+<label>مهلت (کندل) <input id="win" type="number" min="2" max="200" step="1" value="24" style="width:50px"></label>
+<label>جهت <select id="mode" style="font:inherit"><option value="both">هر دو</option><option value="long">صعودی ▲</option><option value="short">نزولی ▼</option></select></label>
+<label>قدرت پیووت <input id="piv" type="number" min="2" max="6" step="1" value="3" style="width:45px"></label>
+<label>حداقل فاصلهٔ دو خط (ATR) <input id="gap" type="number" min="0" max="20" step="0.5" value="1" style="width:50px"></label>
+<label>عمق پیووت (ATR) <input id="prom" type="number" min="0" max="10" step="0.1" value="0.5" style="width:50px"></label>
+<label>تلورانس برخورد (ATR) <input id="tol" type="number" min="0" max="2" step="0.05" value="0.15" style="width:55px"></label>
+<label>حداقل برخورد خط۱ <input id="t1" type="number" min="2" max="6" value="2" style="width:40px"></label>
+<label>خط۲ <input id="t2" type="number" min="2" max="6" value="2" style="width:40px"></label>
+<label title="کمترین طول خط ۲ (فاصلهٔ پیووت قدیمی تا پیووت مشترک) به کندل">حداقل طول خط۲ <input id="mspan" type="number" min="10" max="500" step="2" value="48" style="width:50px"></label>
+<label title="حداقل فاصلهٔ دو برخورد پشت‌سرهم روی خط ۲ به کندل">فاصلهٔ برخوردهای خط۲ <input id="mtouch" type="number" min="3" max="100" step="1" value="12" style="width:45px"></label>
+<label title="قدرت پیووت‌های اصلی خط ۲ (تعداد کندل دو طرف)">قدرت پیووت اصلی <input id="mstr" type="number" min="3" max="12" step="1" value="5" style="width:40px"></label>
+<label>فاصلهٔ هشدار (ATR) <input id="near" type="number" min="0.001" max="10" step="0.05" value="0.25" style="width:60px"></label>
+<label><input id="trend" type="checkbox"> فیلتر روند روزانه/۴ساعته</label>
+<button id="start">شروع اسکن</button></div></header>
+<section id="scan-panel" style="margin-bottom:14px">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b id="state">آماده</b><bdi id="counter">0 / 0</bdi><span id="countdown"></span></div>
+<progress id="progress" value="0" max="1" aria-label="پیشرفت اسکن" style="width:100%;accent-color:#27d5ff"></progress>
+<small id="totals">معتبر 0 | خطا 0 | دادهٔ ناکافی 0 | عبور از فیلتر 0 | بادبزن تحت پایش 0 | در صف معاملات 0 | هشدار جدید 0</small><small id="rejects" dir="auto" style="display:block;margin-top:6px"></small><div id="failure" dir="auto" style="color:#ffb9a9;overflow-wrap:anywhere"></div>
+</section>
+<main>
+<aside><h2>تحت پایش <small id="watch-count">0</small></h2><div id="watch-list"></div><h2 style="margin-top:16px">هشدارها</h2><div id="alerts"><p>هنوز هشداری ثبت نشده.</p></div></aside>
+<section><h2 id="heading">نمودار</h2><p id="details" dir="auto"></p><canvas id="chart" aria-label="نمودار کندلی بادبزن" width="1333" height="503"></canvas></section>
+</main>
+<script>
+const data = /* ALERT_DATA */[];
+const labels={formed:'تشکیل بادبزن',near:'نزدیک خط ۱',touch:'برخورد به خط ۱',complete:'رسیدن به خط ۲',same_trade:'عبور هم‌زمان از هر دو خط',watch:'در انتظار برخورد به خط ۱',watch_touched:'در انتظار رسیدن به خط ۲',watch_below_upper:'کندل از خط ۱ گذشته · برخورد در انتظار بررسی',watch_below_lower:'کندل از خط ۲ گذشته · ترتیب برخورد در انتظار بررسی'};
+const list=document.querySelector('#alerts'), canvas=document.querySelector('#chart');
+const text=(tag,label)=>Object.assign(document.createElement(tag),{textContent:label});
+const time=(ms)=>new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(ms);
+let active;
+const controls=[];
+let watched = [];
+function watchStatus(fan,bars){
+ const deadline=(fan.touched??fan.start)+LIMIT;
+ let belowUpper=false;
+ for(const bar of bars){
+  if(bar.end<=fan.start||bar.end>=deadline)continue;
+  const s=fan.dir;
+  if(s*bar.close<=s*line(fan,bar.end,'lower'))return 'watch_below_lower';
+  if(s*bar.close<=s*line(fan,bar.end,'upper'))belowUpper=true;
+ }
+ if(fan.touched!==null)return 'watch_touched';
+ return belowUpper?'watch_below_upper':'watch';
+}
+function updateWatch(now){
+ watched = [...markets].flatMap(([symbol, market])=>{
+  const bars=market.bars[curOpt.tf]||[];
+  return market.fans.filter(fan=>!fan.finished && now<(fan.touched??fan.start)+LIMIT).map(fan=>({
+   key:[symbol,fan.id,'watch'], timestamp:now, formed:fan.start, price:null, dir:fan.dir, tf:fan.tf, touches:fan.touches, extra:fan.extra, gap:fan.gap,
+   points:fan.points, anchor:fan.anchor, anchorPrice:fan.anchorPrice,
+   upperSlope:fan.upperSlope, lowerSlope:fan.lowerSlope,
+   status:watchStatus(fan,bars),
+   bars:bars.filter(bar=>bar.end>=fan.points[0][0]-12*periods[fan.tf]),
+  }));
+ }).sort((a,b)=>b.formed-a.formed || a.key[0].localeCompare(b.key[0]));
+ buildList();
+}
+function buildList(){
+ const watchList=document.querySelector('#watch-list');
+ document.querySelector('#watch-count').textContent=String(watched.length);
+ controls.length=0;
+ const alerts=data.slice().reverse(), rows=[...alerts,...watched];
+ const selected=location.hash.slice(1);
+ active=rows.find(row=>row.key.join('~')===selected)||rows[0];
+ for(const [target,entries,empty] of [
+  [watchList,watched,'هنوز الگویی تحت پایش نیست.'],
+  [list,alerts,'هنوز هشداری ثبت نشده.'],
+ ]){
+  target.replaceChildren();
+  for(const row of entries){
+   const button=text('button','');
+   button.append(text('bdi',(row.dir<0?'▲ ':'▼ ')+row.key[0]),text('small',labels[row.status||row.key[2]]));
+   button.title=time(row.formed??row.timestamp);
+   button.onclick=()=>{active=row;location.hash=row.key.join('~');render();};
+   controls.push([row,button]);target.append(button);
+  }
+  if(!entries.length)target.append(text('p',empty));
+ }
+ render();
+}
+
+function render(){
+ const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ if(!active||!active.bars.length||!active.points.length){
+  document.querySelector('#heading').textContent='نمودار';
+  document.querySelector('#details').textContent='';
+  return;
+ }
+ for(const [row,button] of controls)button.setAttribute('aria-current',String(row===active));
+ const per=periods[active.tf]||periods['15m'];
+ document.querySelector('#heading').textContent=active.key[0]+' · نمودار '+active.tf;
+ const event=labels[active.status||active.key[2]]||active.key[2];
+ document.querySelector('#details').textContent=event+' · '+time(active.formed??active.timestamp)+(active.price===null?'':' · '+active.price)+(active.touches?' · برخورد خط۱: '+active.touches[0]+' · خط۲: '+active.touches[1]+' · فاصله '+active.gap.toFixed(1)+' ATR':'');
+ const bars=active.bars, points=active.points;
+ const left=16,right=w-75,top=17,bottom=h-30;
+ const start=Math.min(bars[0].mid,points[0][0])-per/2;
+ const end=Math.max(bars.at(-1).mid,active.timestamp)+per;
+ const line=(s,t)=>active.anchorPrice+s*(t-active.anchor);
+ const tB=bars.at(-1).mid;
+ const values=bars.flatMap(bar=>[bar.high,bar.low]).concat(points.map(p=>p[1]),[line(active.upperSlope,tB),line(active.lowerSlope,tB)]);
+ if(active.price!==null)values.push(active.price);
+ const min=Math.min(...values),max=Math.max(...values),pad=(max-min||Math.abs(max)*.01||1)*.10;
+ const x=t=>left+(t-start)/(end-start)*(right-left);
+ const y=p=>bottom-(p-min+pad)/(max-min+2*pad)*(bottom-top);
+ function stroke(x1,y1,x2,y2,color,width=1){
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ ctx.font='11px Tahoma';ctx.textAlign='left';
+ for(let i=0;i<=5;i++){
+  const p=min-pad+(max-min+2*pad)*i/5;
+  stroke(left,y(p),right,y(p),'#213650');ctx.fillStyle='#a7c6df';ctx.fillText(Number(p.toPrecision(7)),right+5,y(p)+3);
+ }
+ ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+ const cw=Math.max(1,Math.min(12,(right-left)*per*.6/(end-start)));
+ for(const bar of bars){
+  const px=x(bar.mid),color=bar.close>=bar.open?'#28c8a5':'#e56282';
+  stroke(px,y(bar.high),px,y(bar.low),color);
+  ctx.fillStyle=color;ctx.fillRect(px-cw/2,Math.min(y(bar.open),y(bar.close)),cw,Math.max(1,Math.abs(y(bar.open)-y(bar.close))));
+ }
+ const [P,O]=points;
+ ctx.beginPath();ctx.fillStyle='rgba(39,213,255,.10)';
+ ctx.moveTo(x(O[0]),y(O[1]));ctx.lineTo(x(end),y(line(active.upperSlope,end)));ctx.lineTo(x(end),y(line(active.lowerSlope,end)));ctx.closePath();ctx.fill();
+ stroke(x(O[0]),y(O[1]),x(end),y(line(active.upperSlope,end)),'#f2f9ff',2);
+ stroke(x(P[0]),y(P[1]),x(end),y(line(active.lowerSlope,end)),'#8debff',2);
+ ctx.font='bold 13px Tahoma';ctx.textAlign='right';
+ for(const [s,n,c] of [[active.upperSlope,'۱','#f2f9ff'],[active.lowerSlope,'۲','#8debff']]){
+  ctx.fillStyle=c;ctx.fillText(n,right-4,Math.min(bottom-4,Math.max(top+12,y(line(s,end))-6)));
+ }
+ function dot(t,p,color){ctx.beginPath();ctx.fillStyle=color;ctx.arc(x(t),y(p),4,0,2*Math.PI);ctx.fill();}
+ for(const [t,p] of points)dot(t,p,'#27d5ff');
+ for(const [t,p] of active.extra||[])dot(t,p,'#ffffff');
+ if(active.price!==null)dot(active.timestamp,active.price,'#ffc774');
+ ctx.restore();
+ ctx.fillStyle='#a7c6df';ctx.textAlign='center';
+ const clock=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',...({'15m':{hour:'2-digit',minute:'2-digit'},'1h':{month:'numeric',day:'numeric',hour:'2-digit'},'4h':{month:'numeric',day:'numeric',hour:'2-digit'},'1d':{month:'numeric',day:'numeric'}}[active.tf]||{hour:'2-digit',minute:'2-digit'})});
+ for(let i=0;i<=4;i++){
+  const t=start+(end-start)*i/4;ctx.fillText(clock.format(t),x(t),h-10);
+ }
+}
+window.addEventListener('resize',render);
+const BASE='https://fapi.binance.com/fapi/v1/';
+const MIN=60000, periods={'15m':15*MIN,'1h':60*MIN,'4h':240*MIN,'1d':1440*MIN};
+let LIMIT=24*60*MIN, curOpt={tf:'1h'}, curKey='';
+const $=s=>document.querySelector(s);
+const storeKey='fan-futures-multi-tf-v3';
+let markets=new Map(),listed=0, activeRun=null, nextRequest=0, pauseUntil=0, cycle=0;
+let serverOffset=0, started=0, audio;
+const clock=()=>Date.now()+serverOffset;
+const symbolOK=x=>x.status==='TRADING'&&x.contractType==='PERPETUAL'&&x.quoteAsset==='USDT';
+try{data.push(...JSON.parse(localStorage.getItem(storeKey)||'[]').slice(-200));}catch{}
+let alertCount=0;
+const seen=new Set(data.map(x=>x.key.join('~')));
+function wait(ms,signal){
+ return new Promise((resolve,reject)=>{
+  signal.throwIfAborted();
+  const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},ms);
+  function stop(){clearTimeout(timer);reject(signal.reason);}
+  signal.addEventListener('abort',stop,{once:true});
+ });
+}
+async function api(path,params,weight,signal){
+ for(let attempt=0;;attempt++){
+  try{return await request(path,params,weight,signal);}
+  catch(error){
+   if(!error.rateLimit||attempt>=2)throw error;
+  }
+ }
+}
+async function request(path,params,weight,signal){
+ for(;;){
+  const delay=Math.max(nextRequest,pauseUntil)-Date.now();
+  if(delay<=0){nextRequest=Date.now()+weight*38;break;}
+  await wait(delay,signal);
+ }
+ signal.throwIfAborted();
+ const controller=new AbortController();
+ const stop=()=>controller.abort(signal.reason);
+ signal.addEventListener('abort',stop,{once:true});
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const query=new URLSearchParams(params).toString();
+  const response=await fetch(BASE+path+(query?'?'+query:''),{signal:controller.signal,cache:'no-store'});
+  if(response.status===429||response.status===418){
+   const retry=response.headers.get('Retry-After');
+   const supplied=retry ? (Number.isFinite(Number(retry)) ? Number(retry)*1000 : Date.parse(retry)-Date.now()) : NaN;
+   const delay=Number.isFinite(supplied)&&supplied>0 ? supplied : (response.status===418?300000:60000);
+   pauseUntil=Math.max(pauseUntil,Date.now()+delay);
+   const error=new Error(path+' · HTTP '+response.status);
+   error.rateLimit=true;
+   throw error;
+  }
+  if(!response.ok){
+   let detail='';
+   try{const body=await response.json();detail=body.msg?' · '+body.msg:'';}catch{}
+   const error=new Error(path+' · HTTP '+response.status+detail);
+   error.status=response.status;
+   error.fatal=[403,451].includes(response.status);
+   if(error.fatal&&activeRun?.signal===signal)activeRun.abort(error);
+   throw error;
+  }
+  return await response.json();
+ }catch(error){
+  if(signal.aborted)throw signal.reason;
+  if(error.name==='AbortError')throw new Error(path+' · مهلت دریافت تمام شد');
+  if(error instanceof TypeError)throw new Error(path+' · مرورگر نتوانست پاسخ API را دریافت کند');
+  throw error;
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',stop);}
+}
+const REJ={};
+function rej(k){REJ[k]=(REJ[k]||0)+1;}
+const REJ_LABELS=[['pairs','جفت پیووت بررسی‌شده'],['a','فاصله کمتر از ۸ کندل'],['b','شیب خط۱ نامعتبر'],['c','سایه زیر خط۱'],['d','سایه زیر خط۱ پس از پیووت آخر'],['t1','برخورد خط۱ کم'],['e','شیب خط۲ ≥ خط۱'],['f','فاصله دو خط کم'],['g','سایه زیر خط۲'],['t2','برخورد خط۲ کم'],['p','عمق پیووت آخر کم'],['formed','بادبزن ساخته‌شده']];
+function pivots(bars,key,S=2){
+ const d=key==='low'?-1:1, result=[];
+ for(let i=S;i<bars.length-S;i++){
+  let ok=true;
+  for(let k=1;k<=S&&ok;k++)ok=d*bars[i][key]>=d*bars[i-k][key]&&d*bars[i][key]>d*bars[i+k][key];
+  if(ok)result.push(i);
+ }
+ return result;
+}
+function structure(bars){
+ const lows=pivots(bars,'low').slice(-2), highs=pivots(bars,'high').slice(-2);
+ if(lows.length<2||highs.length<2)return 0;
+ const [a,b]=lows.map(i=>bars[i].low),[c,d]=highs.map(i=>bars[i].high),close=bars.at(-1).close;
+ if(b<a&&d<c&&close<d)return -1;
+ if(b>a&&d>c&&close>b)return 1;
+ return 0;
+}
+function holdsBelowWicks(bars,from,through,slope){
+ const pivot=bars[from];
+ for(let i=from+1;i<=through;i++){
+  const bar=bars[i],level=pivot.low+slope*(bar.mid-pivot.mid);
+  const tolerance=Number.EPSILON*8*Math.max(Math.abs(level),Math.abs(bar.low));
+  if(bar.low<level-tolerance)return false;
+ }
+ return true;
+}
+const MINSPAN=8;
+const MAJOR_MIN_SPAN=48, MAJOR_TOUCH_SPACING=12;
+
+function atrAt(bars,i){
+ let atr=0;
+ for(let j=i-13;j<=i;j++){
+  const k=bars[j],prev=bars[j-1].close;
+  atr+=Math.max(k.high-k.low,Math.abs(k.high-prev),Math.abs(k.low-prev))/14;
+ }
+ return atr;
+}
+function newFans(bars,after,now,opt){
+ if(bars.at(-1).end<=after)return [];
+ const out=[];
+ for(const dir of opt.dirs){
+  const src=dir>0?bars:bars.map(b=>({end:b.end,mid:b.mid,open:-b.open,high:-b.low,low:-b.high,close:-b.close}));
+  out.push(...findFans(src,after,now,opt,dir));
+ }
+ return out;
+}
+// Support fan (mirrored for bullish). O = common pivot. Line 2 (target): older pivot P -> O.
+// Line 1 (touched first): O -> latest pivot C, steeper. Times use candle midpoints.
+// Line 2 uses older swings and local ATR; the minimum gap remains a filter.
+function findFans(bars,after,now,opt,dir){
+ const S=opt.piv,lows=pivots(bars,'low',S),fans=[];
+ const minorStart=Math.max(0,bars.length-opt.hist)+S;
+ const majorStrength=Math.max(opt.mstr||5,S);
+ const major=lows
+  .filter(i=>i>=14&&i>=majorStrength&&i+majorStrength<bars.length)
+  .flatMap(i=>{
+   const low=bars[i].low;
+   const left=bars.slice(i-majorStrength,i),right=bars.slice(i+1,i+majorStrength+1);
+   if(left.some(b=>b.low<low)||right.some(b=>b.low<=low))return [];
+   const atr=atrAt(bars,i);
+   const depth=Math.min(Math.max(...left.map(b=>b.high)),Math.max(...right.map(b=>b.high)))-low;
+   return atr>0&&depth>=opt.prom*atr?[{i,atr}]:[];
+  });
+ const prom=new Map(lows.map(i=>[i,Math.max(...bars.slice(i-S,i+S+1).map(b=>b.high))-bars[i].low]));
+ for(let i=2;i<lows.length;i++){
+  const c=lows[i],confirm=c+S,start=bars[confirm].end;
+  if(start<=after||now-start>=LIMIT||confirm<14)continue;
+  const atr=atrAt(bars,confirm);
+  if(!(atr>0)||prom.get(c)<opt.prom*atr){rej('p');continue;}
+  const last=bars[c],cand=lows.slice(0,i).filter(k=>k>=minorStart&&prom.get(k)>=opt.prom*atr);
+  const extras=(origin,s,from,to)=>cand.filter(k=>k>from&&k<to&&
+   bars[k].low-(origin.low+s*(bars[k].mid-origin.mid))<=opt.tol*atr);
+  let best;
+  for(let j=0;j<cand.length;j++){
+   const o=cand[j],origin=bars[o];
+   rej('pairs');if(c-o<MINSPAN){rej('a');continue;}
+   const s1=(last.low-origin.low)/(last.mid-origin.mid);
+   if(!(s1>0)){rej('b');continue;}if(!holdsBelowWicks(bars,o,confirm,s1)){rej('c');continue;}
+   if(bars.slice(c+1,confirm+1).some(k=>k.low<=origin.low+s1*(k.mid-origin.mid))){rej('d');continue;}
+   const e1=extras(origin,s1,o,c);
+   if(2+e1.length<opt.t1){rej('t1');continue;}
+   const minSpan=Math.max(opt.mspan||MAJOR_MIN_SPAN,2*(c-o));
+   for(const {i:p} of major){
+    const span=o-p;
+    if(span<minSpan)break;
+    const older=bars[p];
+    if(bars[confirm].end-older.end!==(confirm-p)*periods[opt.tf])continue;
+    const s2=(origin.low-older.low)/(origin.mid-older.mid);
+    if(!(s2<s1)){rej('e');continue;}
+    const gap=(s1-s2)*(start-origin.mid)/atr;
+    if(gap<opt.gap){rej('f');continue;}if(!holdsBelowWicks(bars,p,confirm,s2)){rej('g');continue;}
+    const e2=[];
+    let previous=p;
+    for(const {i:k,atr:touchAtr} of major){
+     if(k>o-(opt.mtouch||MAJOR_TOUCH_SPACING))break;
+     if(k-previous<(opt.mtouch||MAJOR_TOUCH_SPACING)||k+majorStrength>confirm)continue;
+     const level=older.low+s2*(bars[k].mid-older.mid);
+     if(bars[k].low-level>opt.tol*touchAtr)continue;
+     e2.push(k);
+     previous=k;
+    }
+    if(2+e2.length<opt.t2){rej('t2');continue;}
+    const preferred=!best||span>best.span||
+     (span===best.span&&(e2.length>best.e2.length||(e2.length===best.e2.length&&gap>best.gap)));
+    if(preferred)best={gap,origin,older,s1,s2,e1,e2,span};
+   }
+  }
+  if(!best)continue;
+  rej('formed');
+  const {origin,older,s1,s2,e1,e2}=best;
+  fans.push({id:start+(dir>0?'S':'L'),dir,tf:opt.tf,start,anchor:origin.mid,anchorPrice:dir*origin.low,
+   upperSlope:dir*s1,lowerSlope:dir*s2,gap:best.gap,atr,touches:[2+e1.length,2+e2.length],
+   extra:[...e1,...e2].map(k=>[bars[k].mid,dir*bars[k].low]),
+   points:[older,origin,last].map(k=>[k.mid,dir*k.low]),cursor:null,searchFrom:start,touched:null,finished:false});
+ }
+ return fans;
+}
+const line=(fan,t,side)=>fan.anchorPrice+(t-fan.anchor)*fan[side+'Slope'];
+function emit(symbol,fan,event,timestamp,price,bars){
+ const key=[symbol,fan.id,event],id=key.join('~');
+ if((timestamp<started&&event!=='formed')||seen.has(id))return;
+ seen.add(id);alertCount++;
+ data.push({key,timestamp,price,dir:fan.dir,tf:fan.tf,touches:fan.touches,extra:fan.extra,gap:fan.gap,points:fan.points,anchor:fan.anchor,anchorPrice:fan.anchorPrice,
+  upperSlope:fan.upperSlope,lowerSlope:fan.lowerSlope,bars:bars.filter(b=>b.end>=fan.points[0][0]-12*periods[fan.tf])});
+ if(data.length>200){const old=data.shift();seen.delete(old.key.join('~'));}
+ try{localStorage.setItem(storeKey,JSON.stringify(data));}catch{}
+ buildList();
+ if(timestamp>=started&&audio?.state==='running'){
+  const oscillator=audio.createOscillator(),volume=audio.createGain();
+  oscillator.frequency.value=700;volume.gain.value=.055;
+  oscillator.connect(volume).connect(audio.destination);
+  oscillator.start();oscillator.stop(audio.currentTime+.13);
+ }
+}
+function inspectTrade(fan,t,price,eligible,near){
+ if(fan.finished)return [];
+ const s=fan.dir,p=s*price,upper=s*line(fan,t,'upper'),lower=s*line(fan,t,'lower');
+ if(fan.touched!==null){
+  if(p<=lower){fan.finished=true;return ['complete'];}
+ }else if(p<=upper){
+  if(!eligible){fan.finished=true;return [];}
+  fan.touched=t;
+  if(p<=lower){fan.finished=true;return ['same_trade'];}
+  return ['touch'];
+ }else if(eligible&&p-upper<=near*fan.atr)return ['near'];
+ return [];
+}
+async function refresh(symbol,market,tf,now,signal,limit=160){
+ limit=Math.min(1500,Math.max(30,limit));
+ const period=periods[tf],cutoff=Math.floor(now/period)*period;
+ market.lim ||= {};
+ if(market.lim[tf]!==limit){delete market.bars[tf];market.trends?.delete(tf);market.lim[tf]=limit;}
+ const old=market.bars[tf]||[],previous=old.at(-1)?.end;
+ if(previous===cutoff)return true;
+ const historyLimit=limit;
+ const count=previous===undefined?historyLimit:(cutoff-previous)/period;
+ const increment=count>0&&count<100&&previous!==undefined;
+ const params={symbol,interval:tf,endTime:cutoff-1,limit:increment?count:historyLimit};
+ if(increment)params.startTime=previous;
+ const rows=await api('klines',params,increment||limit<100?1:limit<500?2:limit<1000?5:10,signal);
+ const incoming=rows.map(k=>({end:Number(k[6])+1,mid:Number(k[0])+period/2,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}))
+  .filter(k=>k.end<=cutoff);
+ if(increment&&(!incoming.every((bar,i)=>bar.end===previous+(i+1)*period)||incoming.length!==count)){
+  delete market.bars[tf];
+  market.trends?.delete(tf);
+  return false;
+ }
+ const current=(increment?old.concat(incoming):incoming).slice(-historyLimit);
+ if(current.at(-1)?.end!==cutoff)return false;
+ market.bars[tf]=current;
+ market.trends?.delete(tf);
+ return true;
+}
+function trendTimeline(market,tf,now,limit){
+ market.trends ||= new Map();
+ if(!market.trends.has(tf)){
+  const history=market.bars[tf].slice(-limit);
+  market.trends.set(tf,new Map(history.flatMap((bar,i)=>
+   bar.end>=now-2*LIMIT-periods[tf]?[[bar.end,structure(history.slice(0,i+1))]]:[])));
+ }
+ const timeline=market.trends.get(tf);
+ return t=>timeline.get(Math.floor(t/periods[tf])*periods[tf]);
+}
+async function scan(symbol,market,now,opt,signal){
+ const near=opt.near,step=periods['4h'],last=Math.floor(now/step)*step;
+ const trendLimit=t=>t===opt.tf?Math.max(opt.hist,160):160;
+ const majorHistory=Math.min(1500,Math.max(opt.tf==='4h'?960:480,2*opt.hist));
+ const lim=t=>t===opt.tf?majorHistory:160;
+ const recent=Array.from({length:Math.ceil(LIMIT/step)+1},(_,i)=>last-i*step);
+ let eligible=()=>true;
+ if(opt.trend){
+  if(!await refresh(symbol,market,'1d',now,signal,lim('1d')))return {missing:true};
+  const trendDaily=trendTimeline(market,'1d',now,trendLimit('1d')),hasFans=market.fans.length>0;
+  if(!hasFans&&!recent.some(t=>opt.dirs.some(d=>trendDaily(t)===-d)))return {eligible:false,watch:0,backlog:0};
+  if(!await refresh(symbol,market,'4h',now,signal,lim('4h')))return {missing:true};
+  const trend4h=trendTimeline(market,'4h',now,trendLimit('4h'));
+  eligible=(t,d)=>trendDaily(t)===-d&&trend4h(t)===d;
+  if(!hasFans&&!recent.some(t=>opt.dirs.some(d=>eligible(t,d))))return {eligible:false,watch:0,backlog:0};
+ }
+ if(!await refresh(symbol,market,opt.tf,now,signal,lim(opt.tf)))return {missing:true};
+ const bars=market.bars[opt.tf];
+ for(const fan of newFans(bars,market.discovered,now,opt)){
+  if(eligible(fan.start,fan.dir))emit(symbol,fan,'formed',fan.start,null,bars);
+  market.fans.push(fan);
+ }
+ market.discovered=bars.at(-1).end;
+ let backlog=0;
+ for(const fan of market.fans){
+  if(fan.finished)continue;
+  if(fan.touched===null&&fan.cursor===null&&!recent.some(t=>t+step>fan.start&&eligible(t,fan.dir))){
+   if(now>=fan.start+LIMIT)fan.finished=true;
+   continue;
+  }
+  let caughtUp=false;
+  if(fan.cursor===null){
+   for(const candle of bars){
+    if(candle.end<=fan.searchFrom)continue;
+    const s=fan.dir;
+    if((s>0?candle.low:-candle.high)<=s*line(fan,candle.end,'upper')+near*fan.atr)break;
+    fan.searchFrom=candle.end;
+   }
+  }
+  for(let page=0;page<5&&!fan.finished;page++){
+   const deadline=(fan.touched??fan.start)+LIMIT;
+   const ranged=fan.cursor===null;
+   const end=Math.min(now,deadline-1,fan.searchFrom+30*MIN-1);
+   if(ranged&&fan.searchFrom>end){fan.finished=now>=deadline;caughtUp=true;break;}
+   const params=ranged?{startTime:fan.searchFrom,endTime:end}:{fromId:fan.cursor};
+   let rows;
+   try{rows=await api('aggTrades',{symbol,limit:1000,...params},20,signal);}
+   catch(error){
+    if(error.status!==400)throw error;
+    fan.bad=(fan.bad||0)+1;
+    if(fan.bad>=3){fan.finished=true;}else if(ranged)fan.searchFrom=Math.min(now,fan.searchFrom+30*MIN);
+    caughtUp=true;break;
+   }
+   if(ranged&&!rows.length){
+    if(end<now)fan.searchFrom=end+1;
+    if(end>=now||end===deadline-1){fan.finished=now>=deadline;caughtUp=true;break;}
+    continue;
+   }
+   let newer=false;
+   for(const trade of rows){
+    const t=Number(trade.T), price=Number(trade.p);
+    if(t>now){newer=true;break;}
+    if(t>=(fan.touched??fan.start)+LIMIT){fan.finished=true;break;}
+    for(const event of inspectTrade(fan,t,price,eligible(t,fan.dir),near))emit(symbol,fan,event,t,price,bars);
+    fan.cursor=Number(trade.a)+1;
+    if(fan.finished)break;
+   }
+   if(newer||(!ranged&&rows.length<1000)){
+    fan.finished ||= now>=(fan.touched??fan.start)+LIMIT;
+    caughtUp=true;break;
+   }
+  }
+  if(!caughtUp&&!fan.finished)backlog++;
+ }
+ market.fans=market.fans.filter(fan=>!fan.finished);
+ return {eligible:opt.dirs.some(d=>eligible(now,d)),watch:market.fans.length,backlog};
+}
+const progress=$('#progress'), stateText=$('#state'), totals=$('#totals'), failure=$('#failure'), counter=$('#counter');
+let deadline=0;
+setInterval(()=>{
+ const now=Date.now();
+ const rateWait=Math.ceil((pauseUntil-now)/1000);
+ $('#countdown').textContent=activeRun&&rateWait>0?'مکث محدودیت بایننس · '+rateWait+' ثانیه':
+  deadline?'دور بعد '+Math.max(0,Math.ceil((deadline-now)/1000))+' ثانیه':'';
+},250);
+function report(state,stats,error=''){
+ stateText.textContent=state;progress.max=Math.max(1,stats.total);progress.value=stats.done;
+ counter.textContent=stats.done+' / '+stats.total+' · دور '+cycle;
+ totals.textContent='معتبر '+stats.ok+' | خطا '+stats.failed+' | دادهٔ ناکافی '+stats.missing+
+  ' | عبور از فیلتر '+stats.eligible+' | بادبزن تحت پایش '+stats.watch+' | در صف معاملات '+stats.backlog+' | هشدار جدید '+(alertCount-stats.alertsAtStart);
+ failure.textContent=error;
+ $('#rejects').textContent='ردشده‌ها · '+REJ_LABELS.map(([k,l])=>l+' '+(REJ[k]||0)).join(' | ');
+}
+async function run(controller){
+ const signal=controller.signal;
+ while(!signal.aborted){
+  const begin=Date.now();deadline=0;cycle++;
+  const stats={total:markets.size,done:0,ok:0,failed:0,missing:0,eligible:0,watch:0,backlog:0,alertsAtStart:alertCount};
+  let error='',phase='اسکن تمام شد';
+  report('در حال اتصال به بایننس فیوچرز',stats);
+  try{
+   if(!markets.size||begin-listed>=15*MIN){
+    const info=await api('exchangeInfo',{},1,signal);
+    const selected=info.symbols.filter(symbolOK);
+    if(!selected.length)throw new Error('قرارداد دائمی فعال USDT پیدا نشد');
+    markets=new Map(selected.map(x=>[x.symbol,markets.get(x.symbol)||{bars:{},fans:[],discovered:0}]));
+    listed=begin;
+   }
+   const synced=await api('time',{},1,signal);
+   if(!Number.isFinite(synced.serverTime))throw new Error('پاسخ ساعت سرور معتبر نیست');
+   serverOffset=synced.serverTime-Date.now();
+   const now=clock();
+   started ||= now;
+   stats.total=markets.size;
+   const entries=[...markets];
+   const mode=$('#mode').value;
+   const opt={near:Math.min(10,Math.max(.001,+$('#near').value||.25)),
+    piv:Math.min(6,Math.max(2,Math.round(+$('#piv').value||3))),
+    gap:Math.max(0,+$('#gap').value||0),trend:$('#trend').checked,
+    tf:$('#tf').value,hist:Math.min(1500,Math.max(30,Math.round(+$('#hist').value||200))),
+    win:Math.min(200,Math.max(2,Math.round(+$('#win').value||24))),
+    prom:Math.max(0,+$('#prom').value||0),tol:Math.max(0,+$('#tol').value||0),
+    t1:Math.max(2,Math.round(+$('#t1').value||2)),t2:Math.max(2,Math.round(+$('#t2').value||2)),
+    mspan:Math.max(10,Math.round(+$('#mspan').value||48)),mtouch:Math.max(3,Math.round(+$('#mtouch').value||12)),mstr:Math.max(3,Math.round(+$('#mstr').value||5)),
+    dirs:mode==='long'?[-1]:mode==='short'?[1]:[1,-1]};
+   LIMIT=opt.win*periods[opt.tf];curOpt=opt;
+   if(curKey!==opt.tf+':'+opt.hist){curKey=opt.tf+':'+opt.hist;for(const k in REJ)delete REJ[k];for(const m of markets.values()){m.fans=[];m.discovered=0;}}
+   let index=0;
+   report('در حال اسکن',stats);
+   const workers=Array.from({length:Math.min(24,entries.length)},async()=>{
+    while(!signal.aborted&&index<entries.length){
+     const [symbol,market]=entries[index++];
+     try{
+      const x=await scan(symbol,market,now,opt,signal);
+      if(x.missing)stats.missing++;
+      else{stats.ok++;stats.eligible+=Number(x.eligible);stats.watch+=x.watch;stats.backlog+=x.backlog;}
+     }catch(e){stats.failed++;error ||= symbol+' · '+e.message;}
+     stats.done++;report('در حال اسکن',stats,error);
+    }
+   });
+   await Promise.all(workers);
+   updateWatch(clock());
+   signal.throwIfAborted();
+  }catch(e){
+   if(signal.aborted){
+    const reason=signal.reason;
+    report(reason?.fatal?'خطای دریافت داده':'اسکن متوقف شد',stats,reason?.fatal?reason.message:'');
+    return;
+   }
+   error=e.message;phase='خطای دریافت داده';
+  }
+  deadline=Math.max(Date.now()+1000,begin+MIN,pauseUntil);
+  report(phase,stats,error);
+  try{await wait(deadline-Date.now(),signal);}catch{deadline=0;report('اسکن متوقف شد',stats);return;}
+ }
+}
+$('#start').onclick=()=>{
+ if(activeRun){activeRun.abort();return;}
+ audio ||= window.AudioContext ? new AudioContext() : null;
+ void audio?.resume().catch(()=>{});
+ started=0;for(const k in REJ)delete REJ[k];
+ activeRun=new AbortController();
+ $('#start').textContent='توقف';
+ run(activeRun).finally(()=>{activeRun=null;deadline=0;$('#start').textContent='شروع اسکن';});
+};
+const IDS=['hist','win','mode','piv','gap','prom','tol','t1','t2','near','mspan','mtouch','mstr'];
+const PRESETS={
+ '15m':{hist:480,win:24,mode:'both',piv:3,gap:1,prom:.5,tol:.15,t1:2,t2:2,near:.25,mspan:48,mtouch:12,mstr:5},
+ '1h':{hist:480,win:24,mode:'both',piv:3,gap:1,prom:.5,tol:.15,t1:2,t2:2,near:.25,mspan:48,mtouch:12,mstr:5},
+ '4h':{hist:480,win:12,mode:'both',piv:3,gap:1,prom:.5,tol:.15,t1:2,t2:2,near:.25,mspan:40,mtouch:10,mstr:5},
+ '1d':{hist:365,win:6,mode:'both',piv:3,gap:1,prom:.5,tol:.15,t1:2,t2:2,near:.25,mspan:30,mtouch:8,mstr:4}
+};
+const settingsKey='fan-settings-v2';
+function loadSettings(){try{return JSON.parse(localStorage.getItem(settingsKey))||{};}catch{return {};}}
+function saveSettings(){
+ const all=loadSettings(),tf=$('#tf').value;
+ all.tf=tf;all.trend=$('#trend').checked;all[tf]=Object.fromEntries(IDS.map(id=>[id,$('#'+id).value]));
+ try{localStorage.setItem(settingsKey,JSON.stringify(all));}catch{}
+}
+function applySettings(tf){
+ const values={...PRESETS[tf],...(loadSettings()[tf]||{})};
+ for(const id of IDS)$('#'+id).value=values[id];
+}
+{
+ const saved=loadSettings();
+ if(saved.tf&&PRESETS[saved.tf])$('#tf').value=saved.tf;
+ $('#trend').checked=!!saved.trend;
+ applySettings($('#tf').value);
+ $('#tf').addEventListener('change',()=>{applySettings($('#tf').value);saveSettings();});
+ for(const id of [...IDS,'trend'])$('#'+id).addEventListener('change',saveSettings);
+}
+buildList();
+</script>
+</body></html>
