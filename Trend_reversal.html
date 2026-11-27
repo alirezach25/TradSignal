@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اسکنر روند، قدرت و برگشت</title>
+<style>
+:root{--bg:#f3f6fb;--p:#ffffff;--p2:#eef2f8;--b:#d8e0eb;--t:#1b2430;--m:#5d6b7e;--g:#1a7f37;--r:#cf222e;--y:#9a6700;--bl:#0969da}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 480px at 85% -10%,#dce9ff 0,var(--bg) 62%) fixed;color:var(--t);font:14px/1.6 Vazirmatn,Tahoma,sans-serif;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}h1{margin:0;font-size:22px}.sub{color:var(--m);font-size:12.5px}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.grp{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:12px}.grp h3{margin:0 0 8px;font-size:12px;color:var(--bl)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+select,input[type=number],input[type=text]{background:#f5f8fc;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:6px 8px;font:inherit}
+button{background:linear-gradient(135deg,#2f81f7,#0969da);color:#fff;border:0;font-weight:700;cursor:pointer;border-radius:10px;padding:9px 20px;font:inherit}button:disabled{opacity:.5}
+label{display:flex;gap:5px;align-items:center;color:var(--m);font-size:13px}input[type=range]{accent-color:var(--bl)}
+#st{color:var(--m);margin:6px 0 10px;min-height:22px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.k{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:24px}.k span{color:var(--m);font-size:12px}
+.w{overflow-x:auto;border:1px solid var(--b);border-radius:12px;background:var(--p)}table{width:100%;border-collapse:collapse}
+th{color:var(--m);font-weight:600;font-size:12px;padding:10px 8px;text-align:center;background:var(--p2);cursor:pointer;position:sticky;top:0;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid #e7ecf3;text-align:center;vertical-align:middle}
+tr.r{cursor:pointer;border-right:3px solid transparent}tr.r:hover{background:#eef4fd}tr.cu{border-right-color:var(--g)}tr.cd2{border-right-color:var(--r)}
+small{display:block;color:var(--m);font-size:11px}.up{color:var(--g)}.dn{color:var(--r)}.fl{color:var(--m)}.wk{color:var(--y)}
+.bar{height:6px;background:#f5f8fc;border-radius:4px;overflow:hidden;min-width:90px;margin:0 auto 3px}.bar i{display:block;height:100%}.bar .g{background:var(--g)}.bar .r2{background:var(--r)}.bar .y{background:var(--y)}
+.pp{display:inline-flex;gap:4px}.pp i{width:9px;height:9px;border-radius:50%;background:#cfd8e4}.pp i.on{background:var(--bl)}
+em{font-style:normal;background:#edf2f9;border:1px solid var(--b);border-radius:10px;padding:1px 8px;margin:2px;display:inline-block;font-size:11.5px}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid}.pill.up{background:#2ea04322;border-color:#2ea04388}.pill.dn{background:#f8514922;border-color:#f8514988}.pill.wk{background:#d2992222;border-color:#d2992288}.pill.fl{border-color:var(--b)}
+.sc{display:inline-block;min-width:38px;padding:3px 8px;border-radius:10px;font-weight:800;background:hsl(calc(var(--v)*1.3),70%,90%);border:1px solid hsl(calc(var(--v)*1.3),50%,55%)}
+#ov{display:none;position:fixed;inset:0;background:#0a1426b0;align-items:center;justify-content:center;z-index:9;padding:12px;backdrop-filter:blur(3px)}
+#d{background:var(--p);border:1px solid var(--b);border-radius:14px;padding:16px;max-width:820px;width:100%;max-height:92vh;overflow:auto}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.big{font-size:20px}#cl{background:#e3e9f1;color:var(--t);padding:4px 12px}
+canvas{width:100%;height:auto;background:#f5f8fc;border-radius:10px;direction:ltr}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:10px 0}.stp{display:flex;gap:8px;background:#f5f8fc;border:1px solid var(--b);border-radius:10px;padding:8px}.stp>span{width:24px;height:24px;border-radius:50%;background:#cfd8e4;display:grid;place-items:center;font-size:12px;flex:none}.stp.ok>span{background:var(--g);color:#fff}.stp b{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.grid div{background:#f5f8fc;border:1px solid var(--b);border-radius:10px;padding:6px 10px;font-size:12.5px}
+.lv{display:inline-block;margin:2px;padding:2px 8px;background:#f5f8fc;border:1px solid var(--b);border-radius:8px;font-size:12px}
+.warn{background:#d2992222;border:1px solid #d2992266;border-radius:10px;padding:8px 10px;margin:8px 0;color:#7d4e00;font-size:13px}
+
+.grp,.k,.w{box-shadow:0 1px 3px #1b243014}
+@media(max-width:640px){.kp{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div><h1>اسکنر برگشت روند</h1><div class="sub">شدت حرکت ← ضعف روند ← کندل برگشتی ← الگو ← تایید ← هشدار · فیوچرز بایننس</div></div><button id="go">▶ شروع اسکن</button></header>
+<section class="panel">
+<div class="grp"><h3>تایم‌فریم و بازه</h3><div class="row">
+<label>ورود <select id="tf"><option>1m</option><option>5m</option><option selected>15m</option><option>30m</option><option>1h</option><option>2h</option><option>4h</option><option>1d</option><option>1w</option></select></label>
+<label>روند میانی <select id="mt"><option>1h</option><option>2h</option><option selected>4h</option><option>1d</option></select></label>
+<label>روند بالا <select id="ht"><option>4h</option><option selected>1d</option><option>1w</option></select></label>
+<label>بازه (کندل) <select id="rg"><option>100</option><option selected>200</option><option>300</option><option>500</option></select></label>
+<label>تعداد ارز <select id="nn"><option>20</option><option>50</option><option selected>100</option><option>200</option><option value="0">همه ارزها</option></select></label>
+<input id="cs" type="text" placeholder="ارز دلخواه: BTCUSDT,ETHUSDT" style="width:210px"></div></div>
+<div class="grp"><h3>کیفیت سیگنال</h3><div class="row">
+<label>حداقل شدت حرکت <input autocomplete="off" type="range" id="tp" min="1" max="100" value="40" style="width:100px"><b id="tv">40٪</b></label>
+<label>حداقل ضعف روند <input autocomplete="off" type="range" id="wp" min="1" max="100" value="35" style="width:100px"><b id="wv">35٪</b></label>
+<label>حداقل امتیاز <input id="ms" type="number" value="0" style="width:64px"></label>
+<label><input autocomplete="off" type="checkbox" id="al"> فقط هم‌جهت با روند بالا</label>
+<label><input autocomplete="off" type="checkbox" id="rv"> فقط دارای کندل برگشتی</label></div></div>
+<div class="grp"><h3>اطلاع‌رسانی</h3><div class="row">
+<label><input autocomplete="off" type="checkbox" id="nt"> اعلان و صدا (تاییدشده‌ها)</label>
+<label><input autocomplete="off" type="checkbox" id="ea"> هشدار زودهنگام</label>
+<label><input autocomplete="off" type="checkbox" id="au"> رفرش خودکار ۵ دقیقه</label></div></div>
+</section>
+<div id="st"></div>
+<div class="kp"><div class="k"><b id="k1">0</b><span>حرکت قوی</span></div><div class="k"><b id="k2">0</b><span>ضعف روند</span></div><div class="k"><b id="k3">0</b><span>کندل برگشتی</span></div><div class="k"><b id="k4">0</b><span>تاییدشده</span></div></div>
+<div class="w"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="ov"><div id="d"></div></div>
+<script>
+const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/';
+const cols=[['sym','ارز'],['px','قیمت'],['stg','مراحل'],['ss','شدت حرکت'],['wk','ضعف'],['cd','کندل / الگو'],['sx','وضعیت'],['sc','امتیاز']];
+let C={};const TH=()=>3;let rows=[],sortK='stg',sortD=-1,alerted=new Map();
+function setHd(){cols[0][1]='ارز ('+$('tf').value.toUpperCase()+')';$('hd').innerHTML=cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')}
+setHd();['tf','ht','mt','rg','nn','cs'].forEach(i=>$(i).onchange=()=>{C={};rows=[];setHd();draw();$('st').textContent='برای اعمال تنظیمات، اسکن را شروع کنید'});
+$('hd').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK==k?-sortD:-1;sortK=k;draw()};
+const TS=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const intervalMs={ '1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,
+  '2h':7200000,'4h':14400000,'1d':86400000,'1w':604800000 };
+let usedWeight=0, pauseUntil=0;
+const scanWeightBudget=1800;
+async function market(path, weight){
+  for(let attempt=0;attempt<3;attempt++){
+    while(true){
+      const now=Date.now();
+      while(TS.length&&now-TS[0].time>=60000)usedWeight-=TS.shift().weight;
+      const wait=Math.max(pauseUntil-now,usedWeight+weight>scanWeightBudget?60000-(now-TS[0].time):0);
+      if(wait<=0)break;
+      if(wait>60000)throw new Error('محدودیت موقت بایننس');
+      await sleep(wait);
+    }
+    TS.push({time:Date.now(),weight});
+    usedWeight+=weight;
+    const response=await fetch(API+path,{signal:AbortSignal.timeout(15000),cache:'no-store'});
+    if(response.status===418||response.status===429){
+      const raw=response.headers.get('retry-after');
+      const seconds=raw&&Number.isFinite(+raw)?+raw:raw?(Date.parse(raw)-Date.now())/1000:NaN;
+      const delay=Number.isFinite(seconds)&&seconds>0?seconds:(response.status===418?120:5);
+      pauseUntil=Math.max(pauseUntil,Date.now()+delay*1000);
+      if(response.status===429)continue;
+    }
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    return response.json();
+  }
+  throw new Error('HTTP 429');
+}
+async function gk(symbol,interval,limit,cutoff){
+  const data=await market('klines?'+new URLSearchParams({symbol,interval,limit,endTime:cutoff}),limit>=500?5:2);
+  const bars=data.filter(k=>k[6]<cutoff).map(k=>({
+    t:k[0], end:k[6], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5]
+  }));
+  if(!bars.length||cutoff-bars.at(-1).end>intervalMs[interval]||
+      bars.some((k,i)=>!Object.values(k).every(Number.isFinite)||k.l<=0||k.v<0||
+        k.h<Math.max(k.o,k.c)||k.l>Math.min(k.o,k.c)||(i>0&&k.t!==bars[i-1].end+1))){
+    throw new Error('داده کندل نامعتبر یا ناقص');
+  }
+  return bars;
+}
+const ema=(a,p)=>{const k=2/(p+1);let e=a[0];return a.map((x,i)=>i?(e=x*k+e*(1-k)):e)};
+const rsi=(a,p=14)=>{const o=Array(a.length).fill(50);let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];if(i<=p){g+=Math.max(d,0);l+=Math.max(-d,0);if(i==p){g/=p;l/=p;o[i]=l===0?(g===0?50:100):100*g/(g+l)}}else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;o[i]=l===0?(g===0?50:100):100*g/(g+l)}}return o};
+const atr=(c,p=14)=>{let a=0;return c.map((x,i)=>{const tr=i?Math.max(x.h-x.l,Math.abs(x.h-c[i-1].c),Math.abs(x.l-c[i-1].c)):x.h-x.l;a=i<p?(a*i+tr)/(i+1):(a*(p-1)+tr)/p;return a})};
+function trend(c){const cl=c.map(x=>x.c),n=cl.length-1,e20=ema(cl,20),e50=ema(cl,50),e200=ema(cl,200),r=rsi(cl);
+const hl=(i,p)=>{let H=-1e18,L=1e18;for(let j=i-p+1;j<=i;j++){H=Math.max(H,c[j].h);L=Math.min(L,c[j].l)}return(H+L)/2};
+const A=(hl(n-26,9)+hl(n-26,26))/2,B=hl(n-26,52),top=Math.max(A,B),bot=Math.min(A,B),tk=hl(n,9),kj=hl(n,26);
+let s=0;s+=Math.sign(cl[n]-e50[n]);s+=Math.sign(e20[n]-e50[n]);s+=Math.sign(e50[n]-e200[n]);s+=cl[n]>top?2:cl[n]<bot?-2:0;s+=Math.sign(tk-kj);s+=r[n]>55?1:r[n]<45?-1:0;
+return{s,dir:s>=TH()?1:s<=-TH()?-1:0,top,bot,tk,kj,rsi:r[n],e20,e50,r}}
+function strength(c,dir){const a=atr(c),k=c.slice(-12),ak=a.slice(-12);
+const bd=k.map((x,i)=>ak[i]>0?Math.abs(x.c-x.o)/ak[i]:0),same=k.filter(x=>Math.sign(x.c-x.o)==dir).length/k.length,long=bd.filter(b=>b>1.1).length,avg=bd.reduce((p,x)=>p+x,0)/bd.length,mx=Math.max(...bd);
+let label,sc;if(long>=3||mx>2.2){label='سریع/ناپایدار';sc=40}else if(same>=.65&&avg>.25&&avg<=.95){label='پایدار (کندل‌های کوتاه و پیوسته)';sc=Math.round(70+same*30)}else if(same>=.5){label='متوسط';sc=45}else{label='ضعیف/رنج';sc=20}
+return{label,sc,same,long,avg,fast:long>=3||mx>2.2}}
+function vp(c,bins=40){let H=-1e18,L=1e18;c.forEach(x=>{H=Math.max(H,x.h);L=Math.min(L,x.l)});const st=(H-L)/bins||1e-9,v=Array(bins).fill(0);
+c.forEach(x=>{const a=Math.min(bins-1,Math.floor((x.l-L)/st)),b=Math.min(bins-1,Math.floor((x.h-L)/st));for(let i=a;i<=b;i++)v[i]+=x.v/(b-a+1)});
+let p=v.indexOf(Math.max(...v)),tot=v.reduce((a,b)=>a+b),acc=v[p],lo=p,hi=p;while(acc<tot*.7&&(lo>0||hi<bins-1)){const dn=lo>0?v[lo-1]:-1,up=hi<bins-1?v[hi+1]:-1;if(up>=dn){hi++;acc+=v[hi]}else{lo--;acc+=v[lo]}}
+const m=tot/bins,hv=[];for(let i=1;i<bins-1;i++)if(v[i]>m*1.5&&v[i]>=v[i-1]&&v[i]>=v[i+1]&&i!=p)hv.push(L+st*(i+.5));
+return{poc:L+st*(p+.5),vah:L+st*(hi+1),val:L+st*lo,hv}}
+function pivots(c,k=3){const H=[],Lw=[];for(let i=k;i<c.length-k;i++){let h=1,l=1;for(let j=1;j<=k;j++){if(c[i].h<=c[i-j].h||c[i].h<=c[i+j].h)h=0;if(c[i].l>=c[i-j].l||c[i].l>=c[i+j].l)l=0}if(h)H.push(i);if(l)Lw.push(i)}return{H,L:Lw}}
+const macdH=c=>{const a=ema(c,12),b=ema(c,26),m=a.map((x,i)=>x-b[i]),g=ema(m,9);return m.map((x,i)=>x-g[i])};
+function setup(sym,d1,h4,ec,R,ht,tf,mt){
+const t1=trend(d1),t4=trend(h4),et=trend(ec),rc=ec.slice(-R),n=rc.length-1,m=rc.length,a=atr(ec).slice(-m),A=a[n],px=rc[n].c,cl=rc.map(x=>x.c),
+rs=et.r.slice(-m),e20=et.e20.slice(-m),mh=macdH(ec.map(x=>x.c)).slice(-m),pv=pivots(rc),HN=ht.toUpperCase();
+const l48=rc.slice(-48),rg48=(Math.max(...l48.map(x=>x.h))-Math.min(...l48.map(x=>x.l)))/(A||1);let sp48=0;for(let i=1;i<l48.length;i++)sp48+=Math.abs(l48[i].c-l48[i-1].c);
+const flat=A<=0||rg48<3||Math.abs(l48[l48.length-1].c-l48[0].c)/(sp48||1e-9)<.2;
+// مرحله ۱: جهت و شدت حرکت (رأی‌گیری چند روش)
+const end=n-1,K=Math.min(60,end-5),net=cl[end]-cl[end-K],ph=pv.H.slice(-2),pl=pv.L.slice(-2);let st=0;
+if(ph.length>1&&pl.length>1){const a1=rc[ph[1]].h-rc[ph[0]].h,b1=rc[pl[1]].l-rc[pl[0]].l;st=a1>0&&b1>0?1:a1<0&&b1<0?-1:0}
+const direction=Math.sign(net);
+const priorTrend=trend(ec.slice(0,-1));
+const evidence=[priorTrend.dir,st].filter(v=>v===direction).length;
+const dir=evidence?direction:0,rd=-dir;
+const S=strength(rc.slice(0,-1),dir||1);let sp=0;for(let i=end-K+1;i<=end;i++)sp+=Math.abs(cl[i]-cl[i-1]);
+const ER=Math.abs(net)/(sp||1e-9),nA=A>0?Math.abs(net)/A:0,tr=Math.max(0,priorTrend.s*dir)/8;
+const ss=Math.round(Math.min(100,nA/12*100)*.3+ER*100*.2+tr*100*.3+S.same*100*.2);
+const tier=ss>=75?'قوی':ss>=50?'متوسط':ss>=30?'ضعیف':'بدون روند',gate=!!dir&&!flat&&ss>=+$('tp').value;
+const v=vp(rc.slice(0,-1)),pd=d1[d1.length-1],lv=[['POC',v.poc],['VAH',v.vah],['VAL',v.val],['High-'+HN,pd.h],['Low-'+HN,pd.l],['Open-'+HN,pd.o],['Close-'+HN,pd.c],...v.hv.map((x,i)=>['HVN'+(i+1),x])];
+// مرحله ۲: ضعف روند (۸ نشانه)
+const wr=[];if(gate){
+const bd=rc.map((x,i)=>a[i]>0?Math.abs(x.c-x.o)/a[i]:0),r3=bd.slice(-3).reduce((p,x)=>p+x)/3,r6=bd.slice(-9,-3).reduce((p,x)=>p+x)/6;
+if(r3<r6*.6)wr.push('کوچک‌شدن بدنه کندل‌ها');
+if(Math.abs(e20[n]-e20[n-5])<.15*A)wr.push('مسطح‌شدن EMA20');
+if((px-et.tk)*dir<0)wr.push('بسته‌شدن خلاف جهت نسبت به Tenkan');
+if((rs[n]-50)*dir<0&&(rs[n-1]-50)*dir>=0)wr.push('RSI از 50 خلاف جهت عبور کرد');
+const ex=dir>0?pv.H:pv.L;if(ex.length>1){const x=ex[ex.length-1],y=ex[ex.length-2];if(dir>0?(rc[x].h>rc[y].h&&rs[x]<rs[y]-2):(rc[x].l<rc[y].l&&rs[x]>rs[y]+2))wr.push('واگرایی RSI')}
+const Lc=rc[n],by=Math.abs(Lc.c-Lc.o)||1e-9,wk=dir>0?Lc.h-Math.max(Lc.o,Lc.c):Math.min(Lc.o,Lc.c)-Lc.l;if(wk>2*by&&wk>.2*A)wr.push('سایه رد قیمت');
+const mx=Math.max(...mh.slice(-20).map(x=>x*dir));if(mx>0&&mh[n]*dir<mx*.5)wr.push('ضعف مومنتوم MACD');
+const v5=rc.slice(-5).reduce((p,x)=>p+x.v,0)/5,v15=rc.slice(-20,-5).reduce((p,x)=>p+x.v,0)/15;if(v5<v15*.7)wr.push('افت حجم')}
+const WG={'واگرایی RSI':2,'ضعف مومنتوم MACD':1.5,'مسطح‌شدن EMA20':.5},wkS=Math.min(100,Math.round(wr.reduce((p,q)=>p+(WG[q]||1),0)/9*100)),weak=gate&&wkS>=+$('wp').value;
+// مرحله ۳: کندل برگشتی
+const cand=i=>{const j=n-i,L=rc[j],P=rc[j-1],Q=rc[j-2],bd=Math.abs(L.c-L.o)||1e-9,rg=L.h-L.l||1e-9,col=Math.sign(L.c-L.o),pc=Math.sign(P.c-P.o),qb=Math.abs(Q.c-Q.o),pb=Math.abs(P.c-P.o),o=[],
+wk=dir>0?L.h-Math.max(L.o,L.c):Math.min(L.o,L.c)-L.l,pm=(P.o+P.c)/2,qm=(Q.o+Q.c)/2;
+if(col==rd&&pc==dir&&bd>=.35*A&&(rd>0?(L.c>=P.o&&L.o<=P.c):(L.c<=P.o&&L.o>=P.c)))o.push('Engulfing');
+if(wk>2*bd&&wk>rg*.55&&(rd>0?L.c-L.l:L.h-L.c)>=.65*rg)o.push(dir>0?'Shooting Star/PinBar':'Hammer/PinBar');
+if(col==rd&&pc==dir&&!o.includes('Engulfing')&&(rd>0?(L.c>pm&&L.c<P.o):(L.c<pm&&L.c>P.o)))o.push(rd>0?'Piercing':'Dark Cloud');
+if((Q.c>Q.o?1:-1)==dir&&qb>.8*A&&pb<.35*qb&&col==rd&&(rd>0?L.c>qm:L.c<qm))o.push(rd>0?'Morning Star':'Evening Star');
+if(bd<.1*rg&&wk>rg*.35)o.push('Doji');
+const w8=rc.slice(j-8,j),atx=dir>0?L.h>=Math.max(...w8.map(q=>q.h))-.3*A:L.l<=Math.min(...w8.map(q=>q.l))+.3*A;return atx&&rg>=.55*A?o:[]};
+const cn=weak?cand(0):[],ci=cn.length?0:-1;
+// مرحله ۴: الگوی برگشتی
+const pats=[],ext=dir>0?rc[n].h:rc[n].l,near=lv.reduce((b,x)=>Math.abs(x[1]-ext)<Math.abs(b[1]-ext)?x:b),dL=A>0?Math.abs(near[1]-ext)/A:Infinity;
+if(ci>=0){const ex=dir>0?pv.H:pv.L;
+if(ex.length>1){const x=ex[ex.length-1],y=ex[ex.length-2],a1=dir>0?rc[x].h:rc[x].l,b1=dir>0?rc[y].h:rc[y].l;if(Math.abs(a1-b1)<=.6*A&&x-y>=4&&n-x<=12&&Math.abs(ext-a1)<=.6*A&&rc.slice(y+1,x).some(k=>dir>0?k.l<Math.min(a1,b1)-A:k.h>Math.max(a1,b1)+A))pats.push(dir>0?'Double Top':'Double Bottom')}
+if(ex.length){const z=ex[ex.length-1],zv=dir>0?rc[z].h:rc[z].l;if(dir>0?(ext>zv+.05*A&&px<zv):(ext<zv-.05*A&&px>zv))pats.push('Liquidity Sweep')}
+if(dL<=.6)pats.push('برخورد به سطح '+near[0])}
+const sc=Math.round(gate?ss*.2+(weak?wkS*.25:0)+(ci>=0?20:0)+
+  Math.min(15,pats.length*7.5):Math.min(20,ss*.2));
+const sl=ci<0?null:rd>0?ext-.2*A:ext+.2*A;
+const sw=(rd>0?pv.H:pv.L).at(-1);
+const structure=sw==null?null:rd>0?rc[sw].h:rc[sw].l;
+const stage=ci>=0?(pats.length?4:3):weak?2:gate?1:0;
+return{sym,px,dir,rd,ss,tier,S,t1,t4,et,K,nA,ER,wr,wkS,weak,cn,ci,cf:false,why:'',
+  pats,near,dL,lv,sc,A,flat,gate,sl,tg:target(lv,px,rd,sl),stage,structure,
+  t:rc[n].t,cs:rc.slice(-90),e20s:e20.slice(-90),tf,ht,mt};
+}
+function target(levels,px,dir,sl){
+  if(sl==null||(px-sl)*dir<=0)return null;
+  return levels.filter(x=>(x[1]-px)*dir>0)
+    .sort((a,b)=>Math.abs(a[1]-px)-Math.abs(b[1]-px))[0]||null;
+}
+function analyze(sym,d1,h4,ec,R,ht,tf,mt){
+  // Align higher-timeframe inputs to the close of each evaluated entry candle.
+  const evaluate=bars=>{
+    const end=bars.at(-1).end;
+    return setup(sym,d1.filter(x=>x.end<=end),h4.filter(x=>x.end<=end),bars,R,ht,tf,mt);
+  };
+  const current=evaluate(ec),last=ec.at(-1),previous=evaluate(ec.slice(0,-1));
+  if(previous.ci<0||last.t!==ec.at(-2).end+1)return current;
+  const signal=ec.at(-2), {rd,A,sl,structure}=previous;
+  const trigger=rd>0?signal.h:signal.l;
+  const closeLocation=(rd>0?last.c-last.l:last.h-last.c)/(last.h-last.l||1);
+  const invalidated=(rd>0?last.l<=signal.l:last.h>=signal.h);
+  const brokeCandle=(last.c-trigger)*rd>=.1*A;
+  const decisive=(last.c-last.o)*rd>=.35*A&&closeLocation>=.65;
+  if(invalidated||!brokeCandle||!decisive)return current;
+  const brokeStructure=structure!=null&&(signal.c-structure)*rd<=0&&
+    (last.c-structure)*rd>=.1*A;
+  return {...previous,px:last.c,ci:1,cf:true,stage:5,
+    why:brokeStructure?'عبور از کندل برگشتی و شکست ساختار':'بسته‌شدن قوی فراتر از کندل برگشتی',
+    sc:Math.min(100,previous.sc+20),tg:target(previous.lv,last.c,rd,sl),
+    cs:current.cs,e20s:current.e20s};
+}
+const fmt=x=>x>=100?x.toFixed(2):x>=1?x.toFixed(4):x.toPrecision(4);
+const dt=t=>t.dir>0?`<span class="up">صعودی (${Math.round(Math.abs(t.s)/8*100)}٪)</span>`:t.dir<0?`<span class="dn">نزولی (${Math.round(Math.abs(t.s)/8*100)}٪)</span>`:`<span class="fl">خنثی (${Math.round(Math.abs(t.s)/8*100)}٪)</span>`;
+const stx=x=>x.cf?`<span class="pill ${x.rd>0?'up':'dn'}">✅ برگشت ${x.rd>0?'صعودی':'نزولی'} تایید شد</span>`:x.ci>=0?`<span class="pill ${x.rd>0?'up':'dn'}">⏳ منتظر تایید · ${x.rd>0?'صعودی':'نزولی'}</span>`:x.weak?'<span class="pill wk">⚠ ضعف روند</span>':x.gate?'<span class="pill fl">حرکت قوی</span>':'<span class="pill fl">—</span>';
+const ctr=x=>x.dir&&x.t1.dir==x.dir&&x.t4.dir==x.dir;
+const passesFilters=x=>x.sc>=+$('ms').value&&(!$('al').checked||
+  (x.rd&&x.rd===x.t1.dir&&x.rd===x.t4.dir))&&(!$('rv').checked||x.ci>=0);
+const pipe=x=>`<span class="pp">${[x.gate,x.weak,x.ci>=0,x.ci>=0&&x.pats.length>0,x.cf].map((o,i)=>`<i class="${o?'on':''}" title="${['شدت','ضعف','کندل','الگو','تایید'][i]}"></i>`).join('')}</span>`;
+function draw(){let r=rows.filter(passesFilters);
+const gv={sym:x=>x.sym,px:x=>x.px,stg:x=>x.stage*1000+x.sc,ss:x=>x.ss,wk:x=>x.wkS,cd:x=>x.cn.length+x.pats.length,sx:x=>x.stage,sc:x=>x.sc};
+r.sort((p,q)=>{const A=gv[sortK](p),B=gv[sortK](q);return(A>B?1:A<B?-1:0)*sortD});
+$('k1').textContent=rows.filter(x=>x.gate).length;$('k2').textContent=rows.filter(x=>x.weak).length;$('k3').textContent=rows.filter(x=>x.ci>=0).length;$('k4').textContent=rows.filter(x=>x.cf).length;
+$('tb').innerHTML=r.map(x=>`<tr class="r ${x.cf?(x.rd>0?'cu':'cd2'):''}" data-s="${x.sym}"><td><b>${x.sym}</b><small class="${x.dir>0?'up':'dn'}">${x.dir>0?'▲ حرکت صعودی':x.dir<0?'▼ حرکت نزولی':''}</small></td><td>${fmt(x.px)}</td><td>${pipe(x)}</td><td><div class="bar"><i class="${x.dir>0?'g':'r2'}" style="width:${x.ss}%"></i></div><small>${x.tier} ${x.ss}٪ · ${x.S.label}${x.flat?' · رنج':''}</small></td><td><div class="bar"><i class="y" style="width:${x.gate?x.wkS:0}%"></i></div><small>${x.gate?x.wkS+'٪':'—'}</small></td><td>${[...x.cn,...x.pats].map(t=>`<em>${t}</em>`).join('')||'—'}</td><td>${stx(x)}${x.ci>=0&&ctr(x)?'<small class="wk">علیه روند بالا</small>':''}</td><td><span class="sc" style="--v:${x.sc}">${x.sc}</span></td></tr>`).join('')}
+function chart(cv,x){const c=cv.getContext('2d'),W=cv.width,H=cv.height,pad=62,k=x.cs,n=k.length;let hi=-1e18,lo=1e18;k.forEach(q=>{hi=Math.max(hi,q.h);lo=Math.min(lo,q.l)});[x.sl,x.tg&&x.tg[1]].forEach(v=>{if(v){hi=Math.max(hi,v);lo=Math.min(lo,v)}});const mg=Math.max(hi-lo,Math.abs(hi)*.001)*.05;hi+=mg;lo-=mg;
+const cw=(W-pad-10)/n,X=i=>6+i*cw+cw/2,Y=v=>10+(hi-v)/(hi-lo)*(H-20),bw=Math.max(2,cw*.6);c.clearRect(0,0,W,H);c.font='11px sans-serif';
+x.lv.forEach(l=>{if(l[1]<lo||l[1]>hi)return;c.strokeStyle='#58a6ff66';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Y(l[1]));c.lineTo(W-pad,Y(l[1]));c.stroke();c.setLineDash([]);c.fillStyle='#8b98a9';c.fillText(l[0],W-pad+4,Y(l[1])+3)});
+c.strokeStyle='#d29922';c.lineWidth=1.2;c.beginPath();x.e20s.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.stroke();c.lineWidth=1;
+k.forEach((q,i)=>{const u=q.c>=q.o;c.strokeStyle=c.fillStyle=u?'#2ea043':'#f85149';c.beginPath();c.moveTo(X(i),Y(q.h));c.lineTo(X(i),Y(q.l));c.stroke();const t=Y(Math.max(q.o,q.c)),b=Y(Math.min(q.o,q.c));c.fillRect(X(i)-bw/2,t,bw,Math.max(1,b-t))});
+if(x.ci>=0){const i=n-1-x.ci,q=k[i];c.fillStyle=x.rd>0?'#2ea043':'#f85149';c.font='18px sans-serif';c.fillText(x.rd>0?'▲':'▼',X(i)-7,x.rd>0?Y(q.l)+20:Y(q.h)-6)}
+const ln=(v,col,t)=>{if(!v)return;c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();c.moveTo(0,Y(v));c.lineTo(W-pad,Y(v));c.stroke();c.lineWidth=1;c.fillStyle=col;c.font='bold 11px sans-serif';c.fillText(t+' '+fmt(v),W-pad+4,Y(v)+3)};ln(x.sl,'#f85149','SL');ln(x.tg&&x.tg[1],'#2ea043','TP');
+c.fillStyle='#8b98a9';c.font='11px sans-serif';c.fillText(fmt(hi),W-pad+4,12);c.fillText(fmt(lo),W-pad+4,H-4)}
+const stp=(n,t,ok,tx)=>`<div class="stp ${ok?'ok':''}"><span>${ok?'✔':n}</span><div><b>${t}</b><small>${tx}</small></div></div>`;
+$('tb').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const x=rows.find(q=>q.sym==tr.dataset.s),d=$('d'),T=y=>y.toUpperCase();$('ov').style.display='flex';
+const rr=x.sl&&x.tg?Math.abs(x.tg[1]-x.px)/Math.abs(x.px-x.sl):0;
+d.innerHTML=`<div class="ph"><div><b class="big">${x.sym}</b> <small style="display:inline">${T(x.tf)} · قیمت ${fmt(x.px)}</small> ${stx(x)}</div><button id="cl">✕</button></div><canvas id="cv" width="780" height="320"></canvas>
+${x.ci>=0&&ctr(x)?'<div class="warn">⚠ این برگشت خلاف روند هر دو تایم‌فریم بالاتر است؛ ممکن است فقط اصلاح کوتاه باشد.</div>':''}
+<div class="steps">${stp(1,'شدت حرکت',x.gate,`${x.tier} ${x.ss}٪ — ${x.S.label}<br>${x.nA.toFixed(1)} ATR در ${x.K} کندل · بازده ${(x.ER*100).toFixed(0)}٪ · هم‌رنگی ${Math.round(x.S.same*100)}٪${x.flat?'<br>بازار رنج':''}`)}${stp(2,'ضعف روند',x.weak,`${x.wkS}٪ — ${x.wr.join('، ')||'—'}`)}${stp(3,'کندل برگشتی',x.ci>=0,x.cn.join('، ')||'—')}${stp(4,'الگو',x.ci>=0&&x.pats.length>0,x.pats.join('، ')||'—')}${stp(5,'تایید',x.cf,x.cf?x.why:x.ci>=0?'هنوز تایید نشده':'—')}</div>
+<div class="grid"><div>روند ${T(x.ht)}<br>${dt(x.t1)}</div><div>روند ${T(x.mt)}<br>${dt(x.t4)}</div><div>روند ورود<br>${dt(x.et)}</div><div>حد ضرر<br><b>${x.sl?fmt(x.sl):'—'}</b></div><div>هدف اول<br><b>${x.tg?x.tg[0]+' '+fmt(x.tg[1]):'—'}</b></div><div>ریسک/ریوارد<br><b>${rr?'1 : '+rr.toFixed(1):'—'}</b></div></div>
+<div style="margin-top:8px">${x.lv.slice().sort((p,q)=>q[1]-p[1]).map(l=>`<span class="lv" style="${Math.abs(l[1]-x.px)<x.A?'border-color:#d29922':''}">${l[0]}: ${fmt(l[1])}</span>`).join('')}</div>`;
+chart(document.getElementById('cv'),x)};
+function notify(){
+  const now=Date.now();
+  for(const [key,time] of alerted)if(now-time>30*86400000)alerted.delete(key);
+  rows.filter(x=>passesFilters(x)&&((x.cf&&x.sc>=50)||
+    ($('ea').checked&&x.ci>=0&&!x.cf&&x.sc>=40))).forEach(x=>{
+    const key=[x.sym,x.tf,x.rd,x.cf,x.t].join(':');
+    if(alerted.has(key))return;
+    alerted.set(key,now);
+    beep();
+    if(window.Notification&&Notification.permission==='granted'){
+      const message=x.sym+' '+(x.rd>0?'برگشت صعودی':'برگشت نزولی')+
+        (x.cf?' تایید شد':' · منتظر تایید');
+      try{new Notification(message,{body:'امتیاز '+x.sc+' · '+[...x.cn,...x.pats].join(' · ')});}
+      catch(error){console.warn('Notification:',error);}
+    }
+  });
+}
+async function scan(){
+  const b=$('go'),keys=['tf','ht','mt','rg','nn','cs'];
+  const [tf,ht,mt]=keys.map(key=>$(key).value);
+  if(intervalMs[tf]>intervalMs[mt]||intervalMs[mt]>intervalMs[ht]){
+    $('st').textContent='ترتیب تایم‌فریم‌ها را اصلاح کنید: ورود ≤ میانی ≤ بالا';
+    return;
+  }
+  const R=+$('rg').value,cu=$('cs').value.trim();
+  b.disabled=true;
+  keys.forEach(key=>$(key).disabled=true);
+  rows=[];C={};draw();
+  $('st').textContent='دریافت داده از بایننس…';
+  try{
+    const {serverTime:cutoff}=await market('time',1);
+    if(!Number.isFinite(cutoff))throw new Error('زمان بایننس نامعتبر است');
+    let list;
+    if(cu){
+      list=[...new Set(cu.toUpperCase().split(/[,،\s]+/).filter(Boolean))];
+      if(list.some(s=>!/[A-Z0-9]/.test(s)||!s.endsWith('USDT')||!/^[A-Z0-9]+$/.test(s))){
+        throw new Error('نمادهای USDT را مانند BTCUSDT وارد کنید');
+      }
+    }else{
+      const tickers=await market('ticker/24hr',40);
+      list=tickers.filter(x=>/^[A-Z0-9]+USDT$/.test(x.symbol)&&+x.quoteVolume>0)
+        .sort((a,b)=>b.quoteVolume-a.quoteVolume)
+        .slice(0,+$('nn').value||Infinity).map(x=>x.symbol);
+    }
+    let next=0,done=0,failed=0,lastError='';
+    await Promise.all(Array.from({length:6},async()=>{
+      while(next<list.length){
+        const symbol=list[next++];
+        try{
+          const intervals=[...new Set([tf,ht,mt])];
+          const data=await Promise.allSettled(intervals.map(i=>gk(symbol,i,i===tf?Math.max(R+2,402):402,cutoff)));
+          const error=data.find(result=>result.status==='rejected');
+          if(error)throw error.reason;
+          const byInterval=new Map(intervals.map((i,index)=>[i,data[index].value]));
+          const candles=[byInterval.get(ht),byInterval.get(mt),byInterval.get(tf)];
+          if(candles.some(bars=>bars.length<202))throw new Error('تاریخچه برای EMA200 کافی نیست');
+          const args=[...candles,R,ht,tf,mt];
+          rows.push(analyze(symbol,...args));
+          C[symbol]=args;
+        }catch(error){failed++;lastError=error.message;}
+        $('st').textContent='اسکن '+(++done)+'/'+list.length;
+        if(done%5===0)draw();
+      }
+    }));
+    draw();
+    $('st').textContent='پایان اسکن: '+rows.length+' از '+list.length+' ارز'+
+      (failed?' | '+failed+' خطا | آخرین خطا: '+lastError:'')+
+      ' | زمان داده '+new Date(cutoff).toLocaleTimeString('fa-IR')+
+      ' | ورود '+tf+' | روند '+mt+' + '+ht;
+    if($('nt').checked)notify();
+  }catch(error){$('st').textContent='خطا در اسکن: '+error.message;}
+  finally{b.disabled=false;keys.forEach(key=>$(key).disabled=false);}
+}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.25)}catch(e){}}
+$('nt').onchange=e=>{if(e.target.checked&&'Notification'in window)Notification.requestPermission()};
+function re(){if(!Object.keys(C).length)return;rows=Object.keys(C).map(k=>analyze(k,...C[k]));draw()}
+$('tp').oninput=e=>$('tv').textContent=e.target.value+'٪';$('tp').onchange=re;$('rv').onchange=draw;$('al').onchange=draw;$('ms').oninput=draw;
+$('ov').onclick=e=>{if(e.target.id=='ov'||e.target.id=='cl')$('ov').style.display='none'};document.onkeydown=e=>{if(e.key=='Escape')$('ov').style.display='none'};
+$('wp').oninput=e=>$('wv').textContent=e.target.value+'٪';$('wp').onchange=re;$('go').onclick=scan;setInterval(()=>{if($('au').checked&&!$('go').disabled)scan()},300000);
+</script></body></html>
