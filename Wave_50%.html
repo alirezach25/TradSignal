@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اسکنر ۵۰٪ موج</title>
+<style>
+:root{--bg:#0e1117;--p:#161b22;--b:#262d38;--t:#e6edf3;--m:#8b95a3;--g:#26a69a;--r:#ef5350;--y:#f0b90b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:13px Tahoma,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;background:var(--p);border-bottom:1px solid var(--b)}
+label{display:flex;flex-direction:column;gap:2px;color:var(--m);font-size:11px}
+input,select,button{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px 8px;font:inherit}
+input[type=number]{width:64px}input#sym{width:100px;direction:ltr}button{cursor:pointer;background:var(--y);color:#000;border:0;font-weight:700}
+main{display:grid;grid-template-columns:1fr 440px;gap:10px;padding:10px}@media(max-width:1000px){main{grid-template-columns:1fr}}
+.card{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:8px}
+canvas{width:100%;height:520px;display:block;direction:ltr}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 3px;border-bottom:1px solid var(--b);text-align:center;font-size:12px}
+tr.s{cursor:pointer}tr.s:hover{background:#1f2630}.L{color:var(--g)}.S{color:var(--r)}
+.tg{padding:2px 6px;border-radius:4px;font-size:11px;white-space:nowrap}.ap{background:#3a2f00;color:var(--y)}.zn{background:#2a2a50;color:#9ab}.en{background:#0b3b36;color:var(--g)}
+#info{line-height:1.9;color:var(--m);padding:6px}#info b{color:var(--t)}
+</style></head><body>
+<header>
+<label>نماد<input id="sym" value="XAUUSDT"></label>
+<label>تایم‌فریم<select id="tf"><option>1m</option><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option></select></label>
+<label>محدوده اسکن<select id="mode"><option value="one">فقط این نماد</option><option value="50">۵۰ نماد پرحجم</option><option value="100">۱۰۰ نماد پرحجم</option><option value="200">۲۰۰ نماد پرحجم</option><option value="9999">همه نمادها</option></select></label>
+<label>طول پیووت<input id="piv" type="number" value="5" min="2" max="15"></label>
+<label>حداقل موج (×ATR)<input id="minatr" type="number" value="4" step=".5"></label>
+<label>تلورانس ۵۰٪ (%موج)<input id="tol" type="number" value="5"></label>
+<label>باند نزدیک‌شدن (%موج)<input id="app" type="number" value="15"></label>
+<label>حداقل RR<input id="minrr" type="number" value="1" step=".1"></label>
+<label>تکرار (ثانیه)<input id="every" type="number" value="30"></label>
+<label>صدا<input id="snd" type="checkbox" checked></label>
+<button id="go">شروع اسکن خودکار</button><button id="once">اسکن یک‌بار</button><span id="st" style="color:var(--m)"></span>
+</header>
+<main><div class="card"><canvas id="cv"></canvas></div>
+<div><div class="card"><table><thead><tr><th>نماد</th><th>جهت</th><th>وضعیت</th><th>ورود</th><th>حد ضرر</th><th>هدف۱</th><th>RR</th><th>امتیاز</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="card" id="info" style="margin-top:10px"></div></div></main>
+<script>
+const F='https://fapi.binance.com/fapi/v1/',$=i=>document.getElementById(i),num=i=>+$(i).value;
+let cache={},sigs=new Map(),cur='XAUUSDT',seen=new Set(),busy=0,iv=null;
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const fmt=p=>p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toPrecision(4);
+const kl=async(s,tf)=>(await j(F+`klines?symbol=${s}&interval=${tf}&limit=400`)).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+function atr(c,n=14){let s=0,k=0;for(let i=c.length-n;i<c.length;i++){s+=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c));k++}return s/k}
+function pivots(c,L){const p=[];for(let i=L;i<c.length-L;i++){let H=1,Lo=1;for(let k=1;k<=L;k++){if(c[i-k].h>=c[i].h||c[i+k].h>c[i].h)H=0;if(c[i-k].l<=c[i].l||c[i+k].l<c[i].l)Lo=0}
+if(H)p.push({i,p:c[i].h,t:'H'});if(Lo)p.push({i,p:c[i].l,t:'L'})}
+const z=[];for(const x of p){const l=z[z.length-1];if(!l||l.t!=x.t)z.push(x);else if((x.t=='H'&&x.p>l.p)||(x.t=='L'&&x.p<l.p))z[z.length-1]=x}return z}
+function analyze(c){
+const L=num('piv'),n=c.length;if(n<60)return null;const a=atr(c),z=pivots(c,L),px=c[n-1].c,tol=num('tol')/100,app=num('app')/100;
+const C=[];for(let k=z.length-1;k>=Math.max(0,z.length-8);k--){
+const s=z[k],up=s.t=='L',d=up?1:-1;let e=s.i+1;if(e>=n)continue;
+for(let i=s.i+1;i<n;i++)if(up?c[i].h>c[e].h:c[i].l<c[e].l)e=i;
+const S=s.p,E=up?c[e].h:c[e].l,size=(E-S)*d;
+if(e-s.i<3||size<num('minatr')*a)continue;
+let bad=0;for(let i=s.i;i<n;i++)if(up?c[i].l<S:c[i].h>S)bad=1;if(bad)continue;
+const R=p=>(E-p)*d/size,lv=r=>E-d*size*r,ext=x=>up?x.l:x.h;
+let dm=0,t=-1;for(let i=e+1;i<n;i++){const r=R(ext(c[i]));if(r>dm)dm=r;if(t<0&&r>=.5-tol)t=i}
+if(dm>=1)continue;
+let sr=0,vs=0,va=0;for(let i=s.i;i<=e;i++){sr+=c[i].h-c[i].l;vs+=c[i].v}vs/=e-s.i+1;for(let i=Math.max(0,s.i-50);i<s.i;i++)va+=c[i].v;va=va/Math.max(1,Math.min(50,s.i))||vs;
+let sc=Math.min(40,size/a*4)+Math.min(1,size/sr)*30+(vs>va?15:0);
+const r=R(px),cl=c[n-2],pv=c[n-3];let st='';
+const sl=lv(dm)-d*.2*a,tp1=E,tp2=lv(-.272),risk=(px-sl)*d,rr=risk>0?(tp1-px)*d/risk:0;
+if(t>=0&&dm<=.786){
+const rg=cl.h-cl.l||1,wk=up?Math.min(cl.o,cl.c)-cl.l:cl.h-Math.max(cl.o,cl.c);
+const eng=(cl.c-cl.o)*d>0&&Math.abs(cl.c-cl.o)>=Math.abs(pv.c-pv.o)&&(pv.c-pv.o)*d<0,brk=up?cl.c>pv.h:cl.c<pv.l;
+const ok=(cl.c-cl.o)*d>0&&R(cl.c)<=.5&&(wk/rg>=.4||eng||brk);
+if(ok&&t<=n-2&&n-2-t<=3&&rr>=num('minrr')){st='en';sc+=15}else if(r>=.5-tol)st='zn'}
+if(!st&&t<0&&r>=.5-tol-app&&(px-c[n-4].c)*d<0)st='ap';
+C.push({d,S,E,si:s.i,ei:e,size,mid:lv(.5),zl:lv(.5-tol),zh:lv(.5+tol),st,px,sl,tp1,tp2,rr,sc:Math.round(sc),r,t})}
+C.sort((p,q)=>q.size-p.size);const top=C[0];if(!top)return null;
+return top.st?top:(C.find(q=>q.st&&q.d==top.d)||top)}
+function beep(){if(!$('snd').checked)return;try{const A=new AudioContext(),o=A.createOscillator();o.connect(A.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),300)}catch(e){}}
+const SN={ap:'نزدیک شدن به ۵۰٪',zn:'داخل ناحیه ۵۰٪ (منتظر تایید)',en:'ورود'};
+function notify(s,w,tf){const k=`${s}|${tf}|${w.si}|${w.st}`;if(seen.has(k))return;seen.add(k);beep();
+if(window.Notification&&Notification.permission=='granted')new Notification(`${s} ${tf} — ${SN[w.st]}`,{body:`${w.d>0?'خرید':'فروش'} | ورود ${fmt(w.px)} | حد ضرر ${fmt(w.sl)} | هدف ${fmt(w.tp1)}`})}
+async function scan(){if(busy)return;busy=1;$('st').textContent='در حال اسکن…';const tf=$('tf').value;cur=$('sym').value.toUpperCase().trim()||'XAUUSDT';
+try{let list=[cur];const m=$('mode').value;
+if(m!='one'){const t=await j(F+'ticker/24hr');list=[...new Set([cur,...t.filter(x=>x.symbol.endsWith('USDT')&&!x.symbol.includes('_')).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,+m).map(x=>x.symbol)])]}
+sigs.clear();cache={};let i=0;
+await Promise.all(Array(8).fill(0).map(async()=>{while(i<list.length){const s=list[i++];try{const c=await kl(s,tf);const w=analyze(c);if(s==cur)cache[s]=c;if(w&&w.st){w.sym=s;sigs.set(s,w);cache[s]=c;notify(s,w,tf)}}catch(e){}}}));
+$('st').textContent='آخرین اسکن: '+new Date().toLocaleTimeString('fa-IR')+' | '+list.length+' نماد'}catch(e){$('st').textContent='خطا در اتصال به بایننس'}
+busy=0;render()}
+function render(){const rows=[...sigs.values()].sort((a,b)=>(b.st=='en')-(a.st=='en')||b.sc-a.sc);
+$('tb').innerHTML=rows.map(w=>`<tr class="s" onclick="pick('${w.sym}')"><td>${w.sym}</td><td class="${w.d>0?'L':'S'}">${w.d>0?'خرید':'فروش'}</td><td><span class="tg ${w.st}">${SN[w.st]}</span></td><td>${fmt(w.px)}</td><td>${w.st=='en'?fmt(w.sl):'-'}</td><td>${w.st=='en'?fmt(w.tp1):'-'}</td><td>${w.st=='en'?w.rr.toFixed(2):'-'}</td><td>${w.sc}</td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--m)">سیگنالی نیست</td></tr>';draw()}
+function pick(s){cur=s;$('sym').value=s;draw()}
+function draw(){const c=cache[cur],cv=$('cv');if(!c)return;const w=analyze(c),x=cv.getContext('2d'),D=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+cv.width=W*D;cv.height=H*D;x.scale(D,D);x.fillStyle='#0e1117';x.fillRect(0,0,W,H);
+const n=c.length,f=Math.max(0,Math.min(n-110,w?w.si-12:n-110)),v=c.slice(f),m=64;
+let hi=Math.max(...v.map(k=>k.h)),lo=Math.min(...v.map(k=>k.l));
+if(w&&w.st=='en'){hi=Math.max(hi,w.tp2);lo=Math.min(lo,w.sl)}const pd=(hi-lo)*.04;hi+=pd;lo-=pd;
+const y=p=>H-16-(p-lo)/(hi-lo)*(H-32),X=i=>(i-f+.5)*(W-m)/v.length,bw=(W-m)/v.length*.7;
+const box=(p1,p2,col,i0)=>{x.fillStyle=col;x.fillRect(X(i0),y(p1),W-m-X(i0),y(p2)-y(p1))};
+const ln=(p,col,lb,dash,wd=1,i0=f)=>{x.strokeStyle=col;x.lineWidth=wd;x.setLineDash(dash?[5,4]:[]);x.beginPath();x.moveTo(X(i0),y(p));x.lineTo(W-m,y(p));x.stroke();x.setLineDash([]);x.fillStyle=col;x.font='11px Tahoma';x.fillText(lb+' '+fmt(p),W-m+4,y(p)+4)};
+if(w){box(w.E,w.S,'rgba(80,120,255,.12)',w.si);box(w.zl,w.zh,'rgba(240,185,11,.22)',w.ei);ln(w.E,'#8aa',w.d>0?'H 0%':'L 0%',0,1,w.si);ln(w.S,'#8aa',w.d>0?'L 100%':'H 100%',0,1,w.si);ln(w.mid,'#f0b90b','50%',0,2,w.si)}
+v.forEach((k,i)=>{const col=k.c>=k.o?'#26a69a':'#ef5350',cx=X(i+f);x.strokeStyle=x.fillStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,y(k.h));x.lineTo(cx,y(k.l));x.stroke();x.fillRect(cx-bw/2,Math.min(y(k.o),y(k.c)),bw,Math.max(1,Math.abs(y(k.o)-y(k.c))))});
+let h='<b>نماد:</b> '+cur+'<br>';
+if(!w)h+='موج معتبری پیدا نشد (حداقل اندازه موج یا طول پیووت را کم کنید).';
+else{h+=`<b>موج:</b> <span class="${w.d>0?'L':'S'}">${w.d>0?'صعودی (ورود خرید در اصلاح)':'نزولی (ورود فروش در اصلاح)'}</span> | اندازه ${fmt(w.size)}<br><b>۵۰٪:</b> ${fmt(w.mid)} | عمق فعلی اصلاح: ${(w.r*100).toFixed(0)}٪<br><b>وضعیت:</b> ${w.st?`<span class="tg ${w.st}">${SN[w.st]}</span>`:'بدون سیگنال'} | امتیاز موج ${w.sc}`;
+if(w.st=='en'){ln(w.px,'#fff','ورود',1,1,n-2);ln(w.sl,'#ef5350','SL',1,1,n-2);ln(w.tp1,'#26a69a','TP1',1,1,n-2);ln(w.tp2,'#26a69a','TP2',1,1,n-2);
+x.fillStyle='#fff';x.font='bold 13px Tahoma';x.fillText('ENTER ▲'.replace('▲',w.d>0?'▲':'▼'),X(n-1)-50,y(w.px)+(w.d>0?24:-14));
+h+=`<br><b>ورود:</b> ${fmt(w.px)} (یا لیمیت روی ۵۰٪: ${fmt(w.mid)})<br><b>حد ضرر:</b> ${fmt(w.sl)} | <b>TP1:</b> ${fmt(w.tp1)} | <b>TP2:</b> ${fmt(w.tp2)} | RR ${w.rr.toFixed(2)}`}}
+$('info').innerHTML=h}
+$('go').onclick=()=>{if(window.Notification&&Notification.permission=='default')Notification.requestPermission();
+if(iv){clearInterval(iv);iv=null;$('go').textContent='شروع اسکن خودکار'}else{scan();iv=setInterval(scan,Math.max($('mode').value=='9999'?90:10,num('every'))*1000);$('go').textContent='توقف'}};
+$('once').onclick=scan;addEventListener('resize',draw);scan();
+</script></body></html>
