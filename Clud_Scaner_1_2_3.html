@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسکنر سیگنال بایننس — کف و سقف</title>
+<style>
+:root{--bg:#0f1720;--panel:#16212d;--line:#243344;--tx:#e6edf3;--mut:#8a9bb0;--up:#22c55e;--dn:#ef4444;--ac:#e0b341}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--panel:#fff;--line:#d9e0e7;--tx:#16212d;--mut:#5b6b7d;--up:#15803d;--dn:#b91c1c;--ac:#a16207}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Vazirmatn,Tahoma,sans-serif;padding:16px}
+.wrap{max-width:1180px;margin:auto}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-items:end}
+.ctl label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.ctl .sep{flex-basis:100%;height:0;border-top:1px dashed var(--line);margin:0}
+select,input,button{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+input[type=number]{width:104px}
+button{cursor:pointer;background:var(--ac);color:#111;border:0;font-weight:700}
+button.sec{background:var(--line);color:var(--tx)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;font-size:13px!important;color:var(--tx)!important}
+.chk input{width:auto}
+.progress{height:4px;background:var(--line);border-radius:2px;margin:6px 0;overflow:hidden;display:none}
+.progress i{display:block;height:100%;background:var(--ac);width:0%;transition:width .2s}
+.gb{display:inline-block;padding:0 7px;margin-inline-end:6px;border-radius:6px;font-size:11px;font-weight:700;background:var(--line);color:var(--tx)}
+.gbA{background:var(--ac);color:#111}.gbB{background:color-mix(in srgb,var(--ac) 35%,var(--line))}
+tr.B{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.lv li{margin:2px 0;list-style:none}.lvr{font-size:18px;font-weight:700;margin:8px 0 2px}
+.st{margin:10px 2px;color:var(--mut);font-size:13px;min-height:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;padding:1px 10px;border-radius:12px;border:1px solid var(--line);margin-inline-end:6px;color:var(--tx)}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td small{color:var(--mut);font-size:12px}
+td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+tr.A{background:color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:inset -4px 0 0 var(--ac)}
+.up{color:var(--up)}.dn{color:var(--dn)}.ac{color:var(--ac)}.mut{color:var(--mut)}
+.bar{display:inline-block;width:70px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle;margin-inline-start:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+.tag{padding:2px 9px;border-radius:12px;font-size:12px;border:1px solid currentColor;display:inline-block}
+.new{background:var(--ac);color:#111;border:0;margin-inline-start:6px;font-weight:700}
+.mini{padding:3px 12px;font-size:12px;background:transparent;color:var(--ac);border:1px solid var(--ac)}
+dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:0;width:min(620px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font-size:20px}
+.cb{padding:6px 18px 16px}
+.cb h3{font-size:13px;color:var(--mut);margin:14px 0 4px;font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv span:first-child{color:var(--mut)}
+.vd{margin:12px 0 8px;padding:8px 12px;border-radius:8px;border:1px solid currentColor;font-weight:700}
+.cf{display:flex;gap:8px;padding:0 18px 16px}
+.cf a{color:var(--ac);font-size:13px}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--mut)}
+details summary{cursor:pointer;color:var(--tx);font-weight:600}
+details li{margin:3px 0}
+tr.X{background:color-mix(in srgb,var(--ac) 24%,transparent);box-shadow:inset -5px 0 0 var(--ac),inset 5px 0 0 var(--ac)}
+.stp{display:inline-block;padding:0 8px;margin:2px 0 2px 4px;border-radius:10px;font-size:11px;border:1px solid var(--line);color:var(--mut)}
+.stp.ok{color:var(--tx);background:color-mix(in srgb,var(--ac) 30%,transparent);border-color:var(--ac);font-weight:700}
+td.cx,td.ts{white-space:normal;min-width:215px}
+.nots .ts{display:none}
+.vb{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;font-weight:700;background:var(--ac);color:#111;margin-inline-start:6px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card:hover{border-color:var(--mut)}
+.card:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card.A{border-color:color-mix(in srgb,var(--ac) 55%,var(--line))}
+.card.X{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--panel))}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.card .nm{font-size:17px;font-weight:700}
+.card .pr{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+.card .pr b{font-size:16px}
+.card .sec{border-top:1px dashed var(--line);padding-top:7px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.card .lb{display:block;color:var(--mut);font-size:11px;margin-bottom:1px}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card .tag{white-space:normal}
+.card .bar{width:100%;margin:2px 0 0;display:block}
+.card .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card .row2>div{min-width:0}
+.card .go{align-self:flex-start}
+.empty{padding:18px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>اسکنر سیگنال بایننس — کف و سقف</h1>
+<p class="sub">بازار اسپات، جفت‌های USDT — داده‌های عمومی بایننس، بدون نیاز به API Key. ارزهایی با رشد/ریزش قوی را پیدا می‌کند و بررسی می‌کند آیا به سقف یا کف معتبر رسیده و کندل برگشتی ساخته است یا نه.</p>
+
+<div class="ctl">
+ <label title="بازه‌ای که رشد یا ریزش قوی در آن اندازه‌گیری می‌شود">بازه حرکت
+  <select id="tf"><option value="1h">۱ ساعت</option><option value="2h">۲ ساعت</option><option value="3h">۳ ساعت</option><option value="4h" selected>۴ ساعت</option><option value="6h">۶ ساعت</option><option value="12h">۱۲ ساعت</option><option value="1d">۱ روز</option></select></label>
+ <label title="تایم‌فریمی که کندل برگشتی و اندیکاتورها روی آن بررسی می‌شود">تایم‌فریم کندل سیگنال
+  <select id="ctf"><option value="5m">۵ دقیقه</option><option value="15m" selected>۱۵ دقیقه</option><option value="30m">۳۰ دقیقه</option><option value="1h">۱ ساعت</option><option value="4h">۴ ساعت</option></select></label>
+ <label>حالت
+  <select id="mode"><option value="both">هر دو</option><option value="up">فقط سقف‌ها (بعد از رشد)</option><option value="down">فقط کف‌ها (بعد از ریزش)</option></select></label>
+ <label>حداقل تغییر (٪)<input id="th" type="number" min="0" step="0.5" value="5"></label>
+ <label>حداقل حجم ۲۴ساعته (USDT)<input id="vol" type="number" min="0" step="10000" value="0"></label>
+ <label title="«همه» یعنی هر ارزی که حداقل تغییر را دارد تحلیل شود. برای بررسی کل بازار، حداقل تغییر را ۰ بگذارید">تعداد ارز برای تحلیل
+  <select id="topn"><option value="25">۲۵</option><option value="40" selected>۴۰</option><option value="60">۶۰</option><option value="100">۱۰۰</option><option value="all">همه ارزهای واجد شرایط</option></select></label>
+ <button id="go">اسکن الان</button>
+ <button id="pause" class="sec">توقف خودکار</button>
+ <span class="sep"></span>
+ <label>نمایش
+  <select id="flt"><option value="all">همه ارزهای پیدا شده</option><option value="warn">هشدار اولیه و بالاتر</option><option value="mid" selected>محتمل و بالاتر</option><option value="full">فقط سیگنال کامل</option></select></label>
+ <label>حداقل امتیاز<input id="minsc" type="number" min="0" max="100" step="5" value="0"></label>
+ <label>مرتب‌سازی
+  <select id="sort"><option value="score">امتیاز برگشت</option><option value="pct">درصد تغییر</option><option value="trend">قدرت روند</option><option value="money">حجم پول در حرکت (USDT)</option><option value="lvl">درجه سطح روزانه/هفتگی</option></select></label>
+ <label class="chk"><input id="alarm" type="checkbox">آلارم (صدا + اعلان) برای</label>
+ <label><select id="alarmlvl"><option value="A">فقط سیگنال کامل جدید</option><option value="B">کامل + محتمل جدید</option><option value="X">فقط «تأیید برگشت کامل» جدید</option></select></label>
+ <span class="sep"></span>
+ <label class="chk" title="فقط ارزهایی که هر سه شرط را دارند: ضعف شدید ← رسیدن به حمایت/مقاومت روزانه یا هفتگی ← کندل برگشتی قوی"><input id="cfonly" type="checkbox">فقط ارزهای دارای کندل تأیید برگشت</label>
+ <label title="درجه‌ی قدرت حمایت/مقاومت روزانه یا هفتگی که برای «تأیید برگشت کامل» لازم است">حداقل درجه سطح روزانه/هفتگی
+  <select id="lvmin"><option value="0" selected>هر درجه</option><option value="1">متوسط و بالاتر</option><option value="2">قوی و بالاتر</option><option value="3">فقط ممتاز</option></select></label>
+ <label title="امتیاز ضعف حرکت (۰ تا ۱۰۰) که برای شرط «ضعف شدید» لازم است">حداقل ضعف حرکت<input id="minweak" type="number" min="0" max="100" step="5" value="50"></label>
+ <label title="کارتی: همه‌ی اطلاعات هر ارز بدون اسکرول افقی · جدولی: ردیف‌های فشرده با اسکرول افقی">حالت نمایش
+  <select id="vm"><option value="cards" selected>کارتی (بدون اسکرول)</option><option value="table">جدولی (اسکرولی)</option></select></label>
+ <label class="chk" title="ستون قدرت روند، حجم پول و جریان خرید/فروش را نشان می‌دهد"><input id="tson" type="checkbox" checked>نمایش قدرت روند و جریان پول</label>
+</div>
+<div class="progress" id="prog"><i id="progFill"></i></div>
+<div class="st"><span id="st">آماده…</span><span id="cd"></span></div>
+
+<div class="tw" id="tw" style="display:none"><table id="tbl">
+<thead><tr><th>ارز</th><th>تغییر بازه</th><th>قیمت</th><th>موقعیت</th><th>سطح (کف/سقف)</th><th>کندل برگشتی</th><th>امتیاز برگشت</th><th>نتیجه</th><th>مسیر تأیید برگشت</th><th class="ts">قدرت روند و جریان پول</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="cards" id="cards"></div>
+
+<details>
+<summary>راهنما: این اسکنر چطور فکر می‌کند؟</summary>
+<ul>
+<li><b>موقعیت:</b> اگر ارز در بازه حرکت رشد کرده، دنبال «سقف» می‌گردد (برگشت به پایین)؛ اگر ریزش کرده، دنبال «کف» (برگشت به بالا).</li>
+<li><b>سطح:</b> سقف/کف‌های چرخشی کندل‌های هفتگی، روزانه و ۴ ساعته خوشه‌بندی می‌شوند. برخورد با سایه کندل حساب می‌شود؛ «شکست کاذب» یعنی سایه از محدوده رد شده ولی قیمت برگشته (قوی‌ترین حالت). سطحی که قیمت از آن عبور کرده و بالای آن بسته شده حذف می‌شود.</li>
+<li><b>کندل برگشتی (روی کندل‌های بسته‌شده):</b> کندل ریزشی/صعودی قوی، انگالف، شوتینگ‌استار/همر، پوشش ابر تیره/نفوذ صعودی، ستاره عصرگاهی/صبحگاهی. فقط وقتی معتبر است که در سقف/کف محلی باشد. کندلی که هنوز باز است «در حال شکل‌گیری» نشان داده می‌شود و تا بسته‌شدن قابل اتکا نیست.</li>
+<li><b>امتیاز (۰ تا ۱۰۰):</b> برخورد به سطح (۳۰) + کندل برگشتی (۳۰) + خستگی حرکت: RSI، MACD، افت شتاب، واگرایی (۲۵) + حجم کندل (۱۰) + شدت حرکت قبلی (۵). این عدد احتمال برگشت نیست؛ فقط می‌گوید چند نشانه هم‌زمان هستند.</li>
+<li><b>درجه‌ها:</b> <b>کامل</b> (ردیف زرد) = سطح لمس شده + کندل برگشتی بسته‌شده + امتیاز حداقل ۵۰. <b>محتمل</b> = کندل برگشتی نزدیک سطح یا همراه خستگی حرکت، یا سطح لمس‌شده با حرکت خسته. <b>هشدار اولیه</b> = فقط یک نشانه (ضعف RSI/MACD، رسیدن به سطح یا کندل). هرچه فیلتر «نمایش» پایین‌تر باشد سیگنال بیشتری می‌بینید ولی دقت کمتر است.</li>
+<li><b>تأیید لحظه‌ای (فیوچرز):</b> در جزئیات هر ارز، قیمت و کندل‌های فیوچرز دوباره بررسی می‌شود (تازگی قیمت، اسپرد، سطح، کندل، حجم) و اگر همه شروط برقرار باشد «لانگ» یا «شورت» می‌دهد، وگرنه «صبر».</li>
+<li><b>تأیید برگشت کامل (چک‌باکس بالا):</b> فقط وقتی هر سه شرط با هم برقرار باشد: <b>۱) ضعف شدید</b> (کوچک شدن بدنه‌های هم‌جهت، افت حجم، RSI/MACD، سایه مخالف، توقف پیشروی)، <b>۲) رسیدن به حمایت/مقاومت روزانه یا هفتگی</b>، <b>۳) کندل برگشتی قوی و بسته‌شده</b> که روی همان سطح ساخته شده باشد.</li>
+<li><b>درجه سطح:</b> ممتاز (۷۰+) · قوی (۵۰+) · متوسط (۳۰+) · ضعیف. از تعداد برگشت‌های قبلی، اندازه واکنش‌ها، تازگی آخرین برگشت، وزن تایم‌فریم (هفتگی بیشتر از روزانه) و تلاقی با سطوح دیگر ساخته می‌شود.</li>
+<li><b>قدرت روند و جریان پول:</b> تمیزی حرکت (نسبت کارایی)، اندازه حرکت نسبت به نوسان، سهم کندل‌های هم‌جهت، افزایش حجم نسبت به ۶۰ کندل قبل از حرکت، و سهم خرید/فروش آگرسیو (taker) در همان حرکت. «حجم پول» مجموع USDT معامله‌شده در حرکت است و «جریان خالص» اختلاف خرید و فروش آگرسیو. این‌ها در رشد و ریزش هر دو کار می‌کنند (در ریزش، فروش آگرسیو بالا یعنی ریزش پرقدرت).</li>
+<li>این ابزار توصیه مالی نیست و بک‌تست نشده است؛ قبل از ورود، نمودار را خودتان تأیید کنید.</li>
+</ul>
+</details>
+</div>
+
+<dialog id="dlg"><div class="ch"><h2 id="dt"></h2><button class="mini" id="cl">بستن</button></div><div class="cb" id="db"></div><div class="cf" id="df"></div></dialog>
+<script>
+/* ===================== منطق تحلیل (بدون وابستگی به DOM) ===================== */
+const BASES=['https://api.binance.com','https://data-api.binance.vision'];
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const TFMS={'5m':3e5,'15m':9e5,'30m':18e5,'1h':36e5,'4h':144e5};
+const TFTXT={'5m':'۵ دقیقه','15m':'۱۵ دقیقه','30m':'۳۰ دقیقه','1h':'۱ ساعت','4h':'۴ ساعت'};
+/* سطوح تایم‌بالا: lr=تعداد کندل دو طرف پیووت، tol=عرض خوشه، react=حداقل واکنش، min=حداقل برخورد */
+const HTF={
+  '1w':{lim:156,lr:2,tol:.025,react:.015,look:52, ttl:36e5, w:1,   min:1,name:'هفتگی'},
+  '1d':{lim:200,lr:3,tol:.015,react:.010,look:120,ttl:18e5, w:.85, min:2,name:'روزانه'},
+  '4h':{lim:240,lr:3,tol:.010,react:.007,look:180,ttl:6e5,  w:.65, min:2,name:'۴ ساعته'}
+};
+const STABLE=/^(USDC|FDUSD|TUSD|USDP|BUSD|DAI|AEUR|EUR|EURI|USD1|USDE|XUSD|UST|PYUSD|RLUSD|BFUSD)$/;
+const PN={strong:['کندل ریزشی قوی','کندل صعودی قوی'],engulf:['انگالف نزولی','انگالف صعودی'],
+  star1:['شوتینگ‌استار (سایه بالایی بلند)','همر (سایه پایینی بلند)'],cloud:['پوشش ابر تیره','نفوذ صعودی (Piercing)'],
+  star3:['ستاره عصرگاهی','ستاره صبحگاهی']};
+const pname=(k,s)=>PN[k][s>0?0:1];
+const TFMOVE={'1h':36e5,'2h':72e5,'3h':108e5,'4h':144e5,'6h':216e5,'12h':432e5,'1d':864e5};
+const avgA=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const medA=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length?(b.length%2?b[m]:(b[m-1]+b[m])/2):0;};
+const LVG=e=>e>=70?{r:3,t:'ممتاز'}:e>=50?{r:2,t:'قوی'}:e>=30?{r:1,t:'متوسط'}:{r:0,t:'ضعیف'};
+
+const ema=(a,p)=>{const k=2/(p+1);let e=a[0];return a.map((v,i)=>i?(e=v*k+e*(1-k)):e);};
+function rsiArr(c,p=14){
+  const out=new Array(c.length).fill(50);if(c.length<=p)return out;
+  let g=0,l=0;
+  for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d;}
+  g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);
+  for(let i=p+1;i<c.length;i++){
+    const d=c[i]-c[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;
+    out[i]=l===0?100:100-100/(1+g/l);
+  }
+  return out;
+}
+function macdHist(c){const e12=ema(c,12),e26=ema(c,26),m=e12.map((v,i)=>v-e26[i]),s=ema(m,9);return m.map((v,i)=>v-s[i]);}
+/* پیووت: E[i] از lr کندل چپ بزرگ‌تر و از کندل‌های راست (در صورت وجود) بزرگ‌تر یا مساوی */
+function pivIdx(E,lr,from,to){
+  const out=[];
+  for(let i=Math.max(lr,from);i<=to;i++){
+    let ok=true;
+    for(let j=1;j<=lr;j++){if(!(E[i]>E[i-j])||(i+j<=to&&!(E[i]>=E[i+j]))){ok=false;break;}}
+    if(ok)out.push(i);
+  }
+  return out;
+}
+const closedOnly=raw=>+raw[raw.length-1][6]>Date.now()?raw.slice(0,-1):raw;
+
+/* ---------- ساخت سطوح حمایت/مقاومت از یک تایم‌فریم بالا ---------- */
+function buildLevels(raw,cf,tf){
+  const kk=closedOnly(raw),n=kk.length;
+  if(n<cf.lr*2+3)return[];
+  const h=kk.map(x=>+x[2]),l=kk.map(x=>+x[3]),c=kk.map(x=>+x[4]),res=[];
+  for(const type of['R','S']){
+    const E=type==='R'?h:l.map(x=>-x);
+    const vals=pivIdx(E,cf.lr,cf.lr,n-1).map(i=>type==='R'?h[i]:l[i]).sort((a,b)=>a-b);
+    const cl=[];
+    for(const v of vals){const g=cl[cl.length-1];if(g&&v<=g[0]*(1+cf.tol))g.push(v);else cl.push([v]);}
+    for(const g of cl){
+      const L=g.reduce((a,b)=>a+b)/g.length,half=L*cf.tol/2;
+      const lo=Math.min(g[0],L-half),hi=Math.max(g[g.length-1],L+half);
+      let touches=0,rej=0,pull=0,last=-1,inEp=false,epPull=0,epEnd=-1;
+      const fin=()=>{if(inEp){if(epPull>=cf.react){rej++;pull+=epPull;last=epEnd;}inEp=false;}};
+      for(let i=0;i<n;i++){
+        const hit=type==='R'?(h[i]>=lo&&h[i]<=hi*(1+cf.tol/2)):(l[i]<=hi&&l[i]>=lo*(1-cf.tol/2));
+        if(hit){
+          let p=0,mc=c[i];
+          if(type==='R'){for(let j=i;j<=Math.min(n-1,i+3);j++)mc=Math.min(mc,c[j]);p=(h[i]-mc)/h[i];}
+          else{for(let j=i;j<=Math.min(n-1,i+3);j++)mc=Math.max(mc,c[j]);p=(mc-l[i])/l[i];}
+          if(!inEp){inEp=true;touches++;epPull=0;}
+          epPull=Math.max(epPull,p);epEnd=i;
+        }else fin();
+      }
+      fin();
+      if(touches<cf.min)continue;
+      const avg=rej?pull/rej:0,cap=cf.react*4;
+      const strength=rej?Math.round(Math.min(rej,5)/5*40+Math.min(avg,cap)/cap*30+clamp(1-(n-1-last)/cf.look)*30):0;
+      res.push({type,tf,name:cf.name,w:cf.w,L,lo,hi,touches,rej,strength,avgRx:avg,lastAgo:rej?n-1-last:null});
+    }
+  }
+  return res;
+}
+
+/* ---------- تشخیص کندل برگشتی (روی آرایه‌های «آینه‌شده»: همیشه حالت سقف/نزولی) ---------- */
+function detect(M,i,ab,atr){
+  if(i<2)return null;
+  const{o,h,l,c}=M,rg=h[i]-l[i];if(rg<=0)return null;
+  const bd=Math.abs(c[i]-o[i]),red=c[i]<o[i];
+  const up=h[i]-Math.max(o[i],c[i]),lw=Math.min(o[i],c[i])-l[i];
+  const clPos=(c[i]-l[i])/rg;
+  const pbd=Math.abs(c[i-1]-o[i-1]),pg=c[i-1]>o[i-1];
+  const big=bd/ab,found=[];
+  // ۱) کندل ریزشی قوی: بدنه بزرگ، سایه کوچک، بسته‌شدن نزدیک کف کندل
+  if(red&&big>=1.4&&bd/rg>=.6&&clPos<=.25&&bd>=.8*atr)
+    found.push({k:'strong',q:55+clamp((big-1.4)/1.6)*25+(1-clPos/.25)*20});
+  // ۲) انگالف: بدنه قرمز کل بدنه سبز قبل را می‌پوشاند
+  if(pg&&red&&pbd>=.4*ab&&o[i]>=c[i-1]-.1*atr&&c[i]<=o[i-1]+.1*atr&&bd>pbd)
+    found.push({k:'engulf',q:60+clamp((bd/pbd-1)/1.5)*20+clamp(big/2)*20});
+  // ۳) شوتینگ‌استار: سایه بالایی ≥ ۲ برابر بدنه، بسته‌شدن در نیمه پایین
+  if(up>=2*bd&&up>=.55*rg&&lw<=.2*rg&&clPos<=.4&&rg>=.8*atr)
+    found.push({k:'star1',q:55+clamp((up/Math.max(bd,rg*.02)-2)/4)*20+(red?10:0)+clamp(rg/atr/2)*15});
+  // ۴) پوشش ابر تیره
+  if(pg&&pbd>=.8*ab&&red&&o[i]>=c[i-1]&&c[i]<(o[i-1]+c[i-1])/2&&c[i]>o[i-1]){
+    const depth=(c[i-1]-c[i])/pbd;found.push({k:'cloud',q:60+clamp((depth-.5)/.5)*20+10});
+  }
+  // ۵) ستاره عصرگاهی (سه کندلی)
+  const b2=Math.abs(c[i-2]-o[i-2]);
+  if(c[i-2]>o[i-2]&&b2>=ab&&pbd<=.4*b2&&Math.min(o[i-1],c[i-1])>=c[i-2]-.3*atr&&red&&c[i]<(o[i-2]+c[i-2])/2)
+    found.push({k:'star3',q:80+(c[i]<=o[i-2]?20:8)});
+  if(!found.length)return null;
+  found.sort((a,b)=>b.q-a.q);
+  // آیا الگو واقعاً در سقف محلی (در حالت آینه) است؟
+  const hh=Math.max(h[i],h[i-1],h[i-2]);
+  const pm=Math.max(...h.slice(Math.max(0,i-15),i-2));
+  const ext=hh>=pm-.3*atr;
+  const q=Math.min(100,found[0].q)*(ext?1:.55);
+  return q>=50?{k:found[0].k,q,ext}:null;
+}
+
+/* ---------- تحلیل کامل یک ارز ---------- */
+function analyze(raw,s,lv,pct,ctf,tfMs,th){
+  const n=raw.length;if(n<60)return null;
+  const now=Date.now(),forming=+raw[n-1][6]>now,lc=forming?n-2:n-1;
+  const t=raw.map(x=>+x[0]),o=raw.map(x=>+x[1]),h=raw.map(x=>+x[2]),l=raw.map(x=>+x[3]),c=raw.map(x=>+x[4]),v=raw.map(x=>+x[5]);
+  const price=c[n-1];
+  const M=s>0?{o,h,l,c}:{o:o.map(x=>-x),h:l.map(x=>-x),l:h.map(x=>-x),c:c.map(x=>-x)};
+  let atr;{let sum=0,cnt=0;for(let i=Math.max(1,lc-13);i<=lc;i++){sum+=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));cnt++;}atr=sum/cnt;}
+  const atrPct=atr/price;
+  const avgBody=i=>{let a=0,k=0;for(let j=Math.max(0,i-20);j<i;j++){a+=Math.abs(c[j]-o[j]);k++;}return Math.max(a/Math.max(k,1),atr*.25);};
+
+  /* کندل برگشتی: کندل در حال شکل‌گیری + دو کندل بسته‌شده آخر */
+  const ages=forming?[[n-1,0],[lc,1],[lc-1,2]]:[[lc,1],[lc-1,2]],cands=[];
+  for(const[i,age]of ages){
+    const p=detect(M,i,avgBody(i),atr);
+    if(p)cands.push({...p,i,age,qf:p.q*(age===0?.6:age===1?1:.85),t:t[i]});
+  }
+  cands.sort((a,b)=>b.qf-a.qf);
+  const best=cands.find(x=>x.age>=1)||cands[0]||null;   // کندل بسته‌شده را به کندل در حال شکل‌گیری ترجیح بده
+
+  /* خستگی حرکت */
+  const r=rsiArr(c),rM=s>0?r:r.map(x=>100-x),hist=macdHist(c);
+  const rsiExt=Math.max(...rM.slice(lc-9,lc+1)),rsiPts=clamp((rsiExt-60)/20)*10;
+  const H=hist.map(x=>x*s),pk=Math.max(...H.slice(lc-7,lc+1));
+  let macdPts=0,macdTxt='هم‌جهت و قوی';
+  if(pk>0){const cu=H[lc];if(cu<0){macdPts=6;macdTxt='کراس خلاف جهت';}else if(cu<pk*.7){macdPts=6*clamp(1-cu/pk);macdTxt='در حال ضعیف شدن';}}
+  const m1=s*(c[lc]-c[lc-3])/c[lc-3],m0=s*(c[lc-3]-c[lc-6])/c[lc-6];
+  const momPts=m0>0&&m1<m0?clamp((m0-m1)/m0)*4:0;
+  let div=false;
+  {const piv=pivIdx(M.h,2,Math.max(2,lc-60),lc);
+   if(piv.length>=2){
+     const p2=piv[piv.length-1],p1=piv[piv.length-2];
+     const hh=s>0?h[p2]>h[p1]*1.001:l[p2]<l[p1]*.999;
+     if(p2-p1>=4&&p2>=lc-12&&hh&&rM[p2]<rM[p1]-2)div=true;
+   }}
+  const exhPts=rsiPts+macdPts+momPts+(div?5:0);
+
+  /* حجم کندل سیگنال نسبت به میانگین ۲۰ کندل قبل */
+  const sigI=best?best.i:lc;
+  let va=0,vc=0;for(let j=Math.max(0,sigI-20);j<sigI;j++){va+=v[j];vc++;}va/=Math.max(vc,1);
+  let vr=va>0?v[sigI]/va:1;
+  if(forming&&sigI===n-1){const fr=clamp((now-t[sigI])/(+raw[sigI][6]-t[sigI]+1),.15,1);vr/=fr;}
+  const volPts=clamp(vr-1)*10;
+
+  /* برخورد به سطح (کف/سقف) */
+  const zs=(s>0?lv.R:lv.S)||[];
+  const seg=(s>0?h:l).slice(-6),ext6=s>0?Math.max(...seg):Math.min(...seg);
+  const nearTol=Math.max(.006,atrPct*1.2),RANK={sweep:5,touch:4,near:3,past:2,far:1},BASE={sweep:30,touch:25,near:14,past:8,far:0};
+  const pick=list=>{
+  let lvl=null;
+  for(const z of list){
+    const pierced=s>0?ext6>z.hi:ext6<z.lo,reach=s>0?ext6>=z.lo:ext6<=z.hi,beyond=s>0?price>z.hi:price<z.lo;
+    if(pierced&&beyond)continue;               // سطح شکسته شده، نه برگشت
+    const dist=s>0?(z.lo-price)/price:(price-z.hi)/price;
+    const away=s>0?(ext6-price)/price:(price-ext6)/price;
+    let st;
+    if(pierced)st='sweep';else if(reach)st='touch';else if(dist<=nearTol)st='near';else if(dist<=.15)st='far';else continue;
+    if((st==='sweep'||st==='touch')&&away>Math.max(.03,atrPct*6))st='past';
+    const conf=zs.filter(q=>q!==z&&q.lo<=z.hi*1.005&&q.hi>=z.lo*.995).length;
+    const eff=clamp((z.strength*z.w+conf*8)/100);
+    const cand={z,st,dist,conf,away,eff100:Math.round(Math.min(100,z.strength*z.w+conf*8)),pts:BASE[st]*(.5+.5*eff),rk:RANK[st]*1000+z.strength*z.w+conf*8};
+    if(!lvl||cand.rk>lvl.rk)lvl=cand;
+  }
+  return lvl;
+  };
+  const lvl=pick(zs),dailyWeekly=zs.filter(z=>z.tf==='1d'||z.tf==='1w');
+  const touched=level=>!!level&&(level.st==='sweep'||level.st==='touch');
+  const candleAt=(p,z)=>{
+    const count=p.k==='star3'?3:(p.k==='engulf'||p.k==='cloud')?2:1;
+    const from=p.i-count+1;
+    return h.slice(from,p.i+1).some((high,j)=>high>=z.lo*.997&&l[from+j]<=z.hi*1.003);
+  };
+  const lvlPts=lvl?lvl.pts:0,cdlPts=best?best.qf/100*30:0,movPts=clamp(Math.abs(pct)/15)*5;
+  const score=Math.round(lvlPts+cdlPts+exhPts+volPts+movPts);
+
+  /* ===== حرکت کامل‌شده · ضعف · سطح روزانه/هفتگی · قدرت روند و جریان پول ===== */
+  const qv=raw.map(x=>+x[7]),bq=raw.map(x=>+x[10]);                       // حجم به USDT و خرید آگرسیو (taker)
+  const legWin=Math.max(6,Math.round((tfMs||144e5)/TFMS[ctf])),look=Math.min(n-8,Math.max(16,Math.round(legWin*2))),wst=n-look;
+  let pkI=wst;for(let i=wst;i<n;i++){if(s>0?h[i]>=h[pkI]:l[i]<=l[pkI])pkI=i;}      // قله (یا کف) حرکت
+  let trI=wst;for(let i=wst;i<=pkI;i++){if(s>0?l[i]<=l[trI]:h[i]>=h[trI])trI=i;}   // شروع حرکت
+  const extP=s>0?h[pkI]:l[pkI],basP=s>0?l[trI]:h[trI],legPct=Math.abs(extP-basP)/basP,nLeg=pkI-trI;
+  const legOK=nLeg>=3&&legPct>=Math.max((th||0)/100*.6,atrPct*4);
+  const pkAge=n-1-pkI,retr=s>0?extP-price:price-extP;
+
+  /* ضعف حرکت (۰ تا ۱۰۰) روی ۴ کندل بسته‌شده آخر در مقایسه با خود حرکت */
+  const dirB=i=>Math.max(0,s*(c[i]-o[i])),legIdx=[];
+  for(let i=Math.max(1,trI+1);i<=Math.min(n-1,Math.max(pkI,trI+3));i++)legIdx.push(i);
+  const recIdx=[lc-3,lc-2,lc-1,lc];
+  const lbB=Math.max(avgA(legIdx.map(dirB)),atr*.2),rbB=avgA(recIdx.map(dirB));
+  const bodyP=clamp((1-rbB/lbB)/.75)*25;                                    // کوچک شدن بدنه‌های هم‌جهت (کندل برگشتی = صفر)
+  const lvQ=avgA(legIdx.map(i=>qv[i])),rvQ=medA(recIdx.map(i=>qv[i]));
+  const volFP=lvQ>0?clamp((1-rvQ/lvQ)/.6)*20:0;                             // افت حجم نسبت به میانگین حرکت (میانه، تا کندل برگشتی خراب نکند)
+  const rsiNowM=rM[lc],rsiP=clamp((rsiExt-55)/25)*8+clamp((rsiExt-rsiNowM)/15)*7+(div?5:0);
+  const macdP=macdPts/6*15;
+  const wkS=avgA(recIdx.map(i=>{const g=h[i]-l[i];return g>0?(s>0?h[i]-Math.max(o[i],c[i]):Math.min(o[i],c[i])-l[i])/g:0;}));
+  const wickP=clamp((wkS-.2)/.35)*10;                                       // سایه مخالف جهت حرکت
+  const advA=s*(c[lc]-c[lc-3])/atr,stallP=clamp(1-advA/1.5)*10;             // توقف پیشروی
+  const wScore=Math.round(bodyP+volFP+rsiP+macdP+wickP+stallP);
+  let mst='none';
+  if(legOK)mst=(pkAge>=1&&retr>=.3*atr)?'done':(wScore>=50?'ending':'going');
+
+  /* قدرت روند و جریان پول روی خود حرکت (اگر حرکت مشخص نبود: روی پنجره بازه حرکت) */
+  const i0=legOK?trI:Math.max(0,lc-legWin+1),i1=legOK?pkI:lc,nS=Math.max(1,i1-i0);
+  let path=0;for(let i=i0+1;i<=i1;i++)path+=Math.abs(c[i]-c[i-1]);
+  const er=path>0?Math.abs(c[i1]-c[i0])/path:0,sizeZ=Math.abs(c[i1]-c[i0])/(atr*Math.sqrt(nS));
+  let dirN=0;for(let i=i0+1;i<=i1;i++)if(s*(c[i]-o[i])>0)dirN++;
+  const dirSh=dirN/nS,j0=Math.min(i1,i0+1);
+  let bs=0,bc=0,sq=0,sb=0;
+  for(let i=Math.max(0,i0-60);i<i0;i++){bs+=qv[i];bc++;}
+  for(let i=j0;i<=i1;i++){sq+=qv[i];sb+=bq[i];}
+  const mulQ=bc>=10&&bs>0?(sq/(i1-j0+1))/(bs/bc):1,hasFlow=isFinite(sb)&&isFinite(sq)&&sq>0,share=hasFlow?(s>0?sb/sq:1-sb/sq):.5;
+  const tsP={er:clamp((er-.15)/.5)*25,size:clamp((sizeZ-1)/3)*25,dir:clamp((dirSh-.5)/.3)*10,vol:clamp((mulQ-1)/1.5)*20,flow:hasFlow?clamp((share-.5)/.12)*20:0};
+  const tsScore=Math.round(tsP.er+tsP.size+tsP.dir+tsP.vol+tsP.flow);
+  let mnGl;
+  if(!hasFlow)mnGl='نامشخص';
+  else if(mulQ>=1.5&&share>=.55)mnGl=mulQ>=2.5?(s>0?'خرید سنگین':'فروش سنگین'):'پول زیاد هم‌جهت';
+  else if(mulQ>=1.5)mnGl='حجم بالا، جریان ناهم‌جهت';
+  else if(mulQ>=.8)mnGl='پول عادی';
+  else mnGl='پول کم';
+
+  /* کندل برگشتی قوی (فقط بسته‌شده) که روی سطح روزانه/هفتگی ساخته شده باشد */
+  const matches=[];
+  for(const p of cands){
+    if(p.age===0||!p.ext||p.q<65)continue;
+    for(const z of dailyWeekly){
+      if(!candleAt(p,z))continue;
+      const level=pick([z]);
+      if(touched(level))matches.push({p,level});
+    }
+  }
+  matches.sort((a,b)=>b.level.eff100-a.level.eff100||b.p.qf-a.p.qf||b.level.rk-a.level.rk);
+  const match=matches[0],lvD=match?match.level:pick(dailyWeekly);
+  const bestC=match?match.p:cands.find(p=>p.age>=1)||null;
+  const strongC=!!bestC&&bestC.ext&&bestC.q>=65;
+  const atLvl=!!lvD&&!!bestC&&candleAt(bestC,lvD.z);
+  const R1=x=>Math.round(x);
+  const cx={mst,legOK,legPct,nLeg,pkAge,retrAtr:retr/atr,
+    weak:{score:wScore,gl:wScore>=60?'ضعف شدید':wScore>=40?'ضعف متوسط':'ضعف کم',parts:{body:R1(bodyP),vol:R1(volFP),rsi:R1(rsiP),macd:R1(macdP),wick:R1(wickP),stall:R1(stallP)}},
+    lvD,cdl:bestC,strongC,atLvl,
+    ts:{score:tsScore,gl:tsScore>=75?'بسیار قوی':tsScore>=55?'قوی':tsScore>=35?'متوسط':'ضعیف',parts:{er:R1(tsP.er),size:R1(tsP.size),dir:R1(tsP.dir),vol:R1(tsP.vol),flow:R1(tsP.flow)},er,sizeZ,dirSh,nS,net:(c[i1]-c[i0])/c[i0]},
+    mn:{qv:sq,mul:mulQ,known:bc>=10,share,net:2*sb-sq,hasFlow,gl:mnGl}};
+
+  /* درجه‌بندی نتیجه: A کامل · B محتمل · W هشدار اولیه · C بدون سیگنال */
+  const top=s>0,hasCandle=!!best&&best.age>=1,prov=!!best&&best.age===0,hasLevel=!!lvl&&(lvl.st==='sweep'||lvl.st==='touch');
+  const lvSt=lvl?lvl.st:null,nearish=lvSt==='near'||lvSt==='past',exh=exhPts;
+  const nm=top?['مقاومت','کندل ریزشی','سقف']:['حمایت','کندل صعودی','کف'];
+  let grade='C',gl='',text=top?'هنوز نشانه‌ای از سقف نیست':'هنوز نشانه‌ای از کف نیست',cls='mut';
+  const set=(g,l,t,c)=>{grade=g;gl=l;text=t;cls=c;};
+  if(hasCandle&&hasLevel&&score>=50)set('A','کامل',`${nm[2]} تأییدشده — احتمال برگشت به ${top?'پایین':'بالا'}`,top?'dn':'up');
+  else if(hasCandle&&hasLevel&&score>=45&&candleAt(best,lvl.z))
+    set('B','محتمل',`${nm[1]} روی ${nm[0]} — امتیاز هنوز به تأیید کامل نرسیده`,'ac');
+  else if(hasCandle&&nearish)set('B','محتمل',`${nm[1]} نزدیک ${nm[0]}`,'ac');
+  else if(hasCandle&&exh>=12)set('B','محتمل',`${nm[1]} + خستگی حرکت، بدون ${nm[0]} معتبر`,'ac');
+  else if(prov&&hasLevel)set('B','محتمل',`در ${nm[0]}؛ ${nm[1]} در حال شکل‌گیری`,'ac');
+  else if(hasLevel&&exh>=10)set('B','محتمل',`به ${nm[0]} رسیده و حرکت خسته است — منتظر ${nm[1]}`,'ac');
+  else if(hasCandle)set('W','هشدار',`${nm[1]} دیده شد، ولی ${nm[0]} و خستگی حرکت کافی نیست`,'mut');
+  else if(prov)set('W','هشدار',`${nm[1]} در حال شکل‌گیری — منتظر بسته‌شدن`,'mut');
+  else if(hasLevel)set('W','هشدار',`به ${nm[0]} رسیده — منتظر ${nm[1]}`,'mut');
+  else if(exh>=12)set('W','هشدار',`ضعف ${top?'رشد':'ریزش'} (RSI/MACD) — سطح و کندل هنوز تأیید نشده`,'mut');
+  else if(lvSt==='near')set('W','هشدار',`نزدیک ${nm[0]} — هنوز لمس نشده`,'mut');
+
+  return{s,grade,gl,text,cls,score,parts:{lvl:Math.round(lvlPts),cdl:Math.round(cdlPts),exh:Math.round(exhPts),vol:Math.round(volPts),mov:Math.round(movPts)},
+    cx,best,hasCandle,hasLevel,lvl,rsiNow:r[n-1],rsiExt:s>0?rsiExt:100-rsiExt,macdTxt,mom:Math.round(momPts/4*100),div,vr,atrPct,forming,ctf,
+    chart:{k:raw.slice(-60).map(x=>[+x[1],+x[2],+x[3],+x[4]]),forming,sig:best?best.i-(n-60):-1,
+      z:lvl&&lvl.st!=='far'?{lo:lvl.z.lo,hi:lvl.z.hi,label:(lvl.z.type==='R'?'مقاومت ':'حمایت ')+lvl.z.name}:null,price}};
+}
+
+/* ---------- بررسی دوباره کندل برگشتی روی کندل‌های بسته‌شده (برای تأیید لحظه‌ای فیوچرز) ---------- */
+function candleScan(C,s){
+  const n=C.length,o=C.map(x=>x.o),h=C.map(x=>x.h),l=C.map(x=>x.l),c=C.map(x=>x.c),v=C.map(x=>x.v);
+  const M=s>0?{o,h,l,c}:{o:o.map(x=>-x),h:l.map(x=>-x),l:h.map(x=>-x),c:c.map(x=>-x)};
+  let sum=0,cnt=0;for(let i=Math.max(1,n-14);i<n;i++){sum+=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));cnt++;}
+  const atr=sum/cnt;
+  const ab=i=>{let a=0,k=0;for(let j=Math.max(0,i-20);j<i;j++){a+=Math.abs(c[j]-o[j]);k++;}return Math.max(a/Math.max(k,1),atr*.25);};
+  const res=[];
+  for(const i of[n-1,n-2]){const p=detect(M,i,ab(i),atr);if(p)res.push({...p,i,age:n-i});}
+  res.sort((a,b)=>b.q-a.q);
+  const best=res[0]||null;
+  let vr=1;
+  if(best){let va=0,vc=0;for(let j=Math.max(0,best.i-20);j<best.i;j++){va+=v[j];vc++;}va/=Math.max(vc,1);vr=va>0?v[best.i]/va:1;}
+  return{best,atr,vr,sigClose:best?c[best.i]:null,sigHigh:best?h[best.i]:null,sigLow:best?l[best.i]:null,rsi:rsiArr(c)[n-1]};
+}
+/* ===================== رابط کاربری ===================== */
+const $=id=>document.getElementById(id);
+let busy=false,cancel=false,pending=false,paused=false,left=60,last=[],shown=[],failN=0,levelFailN=0,lastTime='';
+const seen=new Set(),cache=new Map(),SKEY='binance-reversal-scanner-v4',GR={A:3,B:2,W:1,C:0};
+function prog(p){const e=$('prog');e.style.display=p>=100||p<0?'none':'block';$('progFill').style.width=Math.max(p,0)+'%';}
+
+let blockUntil=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,retry=true){
+  const w=blockUntil-Date.now();if(w>0)await sleep(w);
+  let err;
+  for(const b of BASES){
+    try{
+      const r=await fetch(b+path,{cache:'no-store'});
+      const uw=+r.headers.get('x-mbx-used-weight-1m');      // اگر مرورگر اجازه خواندن بدهد: نزدیک سقف ۶۰۰۰ صبر کن
+      if(uw>4800)blockUntil=Math.max(blockUntil,Date.now()+(60000-Date.now()%60000)+500);
+      if(r.status===429||r.status===418){const ra=+(r.headers.get('retry-after')||(r.status===418?120:20));blockUntil=Date.now()+ra*1000;const e=new Error('HTTP '+r.status);e.limited=true;throw e;}
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return await r.json();
+    }catch(e){err=e;if(e.limited)break;}
+  }
+  if(err&&err.limited&&retry&&!cancel&&blockUntil-Date.now()<=30000){await sleep(Math.max(0,blockUntil-Date.now()));return api(path,false);}
+  throw err;
+}
+async function pool(items,fn,n=8){let i=0;const run=async()=>{while(i<items.length&&!cancel){await fn(items[i++]);}};await Promise.all(Array.from({length:n},run));}
+async function levelsFor(sym){
+  const parts=await Promise.all(Object.keys(HTF).map(async tf=>{
+    const cf=HTF[tf],key=sym+'|'+tf,ce=cache.get(key);
+    if(ce&&Date.now()-ce.t<cf.ttl)return {levels:ce.v,missing:false};
+    try{const raw=await api(`/api/v3/klines?symbol=${sym}&interval=${tf}&limit=${cf.lim}`);const v=buildLevels(raw,cf,tf);cache.set(key,{t:Date.now(),v});return {levels:v,missing:false};}
+    catch(e){return {levels:ce?ce.v:[],missing:!ce};}
+  }));
+  return {levels:parts.flatMap(p=>p.levels),missing:parts.some(p=>p.missing)};
+}
+function fmt(p){if(!isFinite(p))return'—';if(p>=1000)return p.toFixed(1);if(p>=100)return p.toFixed(2);if(p>=1)return p.toFixed(4);return p.toFixed(Math.min(10,Math.max(4,3-Math.floor(Math.log10(p)))));}
+function setSt(t){$('st').innerHTML=t;}
+
+async function scan(){
+  if(busy){cancel=true;pending=true;return;}
+  busy=true;cancel=false;pending=false;$('go').textContent='توقف اسکن';
+  const tf=$('tf').value,ctf=$('ctf').value,mode=$('mode').value,th=+$('th').value||0,minVol=+$('vol').value||0,topN=$('topn').value==='all'?Infinity:+$('topn').value;
+  try{
+    setSt('<span>در حال دریافت لیست بازار…</span><span id="cd"></span>');prog(5);
+    const all=await api('/api/v3/ticker/24hr');
+    const syms=all.filter(t=>t.symbol.endsWith('USDT')&&!STABLE.test(t.symbol.slice(0,-4))&&+t.quoteVolume>=minVol)
+      .sort((a,b)=>b.quoteVolume-a.quoteVolume).map(t=>t.symbol);
+    let list=[];
+    for(let i=0;i<syms.length&&!cancel;i+=100){
+      list=list.concat(await api('/api/v3/ticker?type=MINI&windowSize='+tf+'&symbols='+encodeURIComponent(JSON.stringify(syms.slice(i,i+100)))));
+    }
+    let hit=list.map(t=>({s:t.symbol,pct:(+t.lastPrice-+t.openPrice)/+t.openPrice*100,p:+t.lastPrice}))
+      .filter(t=>isFinite(t.pct)&&t.p>0)
+      .filter(t=>mode==='up'?t.pct>=th:mode==='down'?t.pct<=-th:Math.abs(t.pct)>=th)
+      .sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct)).slice(0,topN);
+    prog(30);let done=0;failN=0;levelFailN=0;
+    await pool(hit,async t=>{
+      try{
+        const[raw,levelData]=await Promise.all([api(`/api/v3/klines?symbol=${t.s}&interval=${ctf}&limit=300`),levelsFor(t.s)]);
+        const lv=levelData.levels;
+        if(levelData.missing)levelFailN++;
+        t.a=analyze(raw,t.pct>0?1:-1,{R:lv.filter(x=>x.type==='R'),S:lv.filter(x=>x.type==='S')},t.pct,ctf,TFMOVE[tf]||144e5,th);
+      }catch(e){t.a=null;failN++;}
+      done++;if(done%3===0||done===hit.length){prog(30+done/Math.max(hit.length,1)*70);setSt(`<span>در حال تحلیل ${done} از ${hit.length} ارز…</span><span id="cd"></span>`);}
+    });
+    if(!(cancel&&pending)){
+      const fresh=[],am=$('alarmlvl').value,minW=+$('minweak').value||0,minL=+$('lvmin').value||0;
+      if($('alarm').checked){
+        for(const t of hit){
+          const a=t.a;if(!a)continue;
+          const key=alertKey(t,am,minW,minL);
+          if(key&&!seen.has(key)){
+            seen.add(key);t.isNew=true;fresh.push(t);
+          }
+        }
+      }
+      last=hit;lastTime=new Date().toLocaleTimeString('fa-IR');
+      view(syms.length);
+      if(fresh.length)notify(fresh);
+    }
+  }catch(e){
+    setSt('<span>خطا در اتصال به بایننس: '+e.message+' — فایل را مستقیم در مرورگر باز کنید و VPN/فیلتر را بررسی کنید.</span><span id="cd"></span>');
+  }
+  prog(-1);busy=false;left=60;$('go').textContent='اسکن الان';
+  if(pending){pending=false;scan();}
+}
+
+let totalSyms=0;
+const fmtU=x=>{const a=Math.abs(x),s=x<0?'-':'';return s+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0));};
+const STT={sweep:'شکست کاذب',touch:'لمس شد',near:'نزدیک',past:'لمس شد و دور شد',far:'دور'};
+const STEPS=['ضعف شدید','سطح روزانه/هفتگی','کندل تأیید'];
+/* سه شرط تأیید برگشت (شرط «حرکت کامل‌شده» حذف شد) (در زمان نمایش محاسبه می‌شود تا تغییر تنظیمات نیاز به اسکن دوباره نداشته باشد) */
+function cxSteps(a,minW,minL){
+  const x=a.cx,reached=!!x.lvD&&(x.lvD.st==='sweep'||x.lvD.st==='touch');
+  const s=[x.weak.score>=minW,reached&&LVG(x.lvD.eff100).r>=minL,!!x.strongC&&x.atLvl];
+  return{s,reached,ok:s.every(Boolean)};
+}
+function dwTxt(a){
+  const l=a.cx.lvD;if(!l)return'<small class="mut">سطح روزانه/هفتگی در ۱۵٪ قیمت نیست</small>';
+  const z=l.z,g=LVG(l.eff100);
+  return `<small>${a.s>0?'مقاومت':'حمایت'} ${z.name} <span dir="ltr">${fmt(z.L)}</span> · درجه <b>${g.t}</b> (${l.eff100}) · ${STT[l.st]}</small>`;
+}
+function mnTxt(a){
+  const m=a.cx.mn;
+  return `<small>${m.gl} · ${fmtU(m.qv)} USDT${m.known?` · ${m.mul.toFixed(1)}× معمول`:''}${m.hasFlow?` · ${a.s>0?'خرید':'فروش'} آگرسیو ${Math.round(m.share*100)}٪`:''}</small>`;
+}
+function view(n){
+  if(n)totalSyms=n;
+  const flt=$('flt').value,min=+$('minsc').value||0,sort=$('sort').value,need={all:0,warn:1,mid:2,full:3}[flt]||0;
+  const minW=+$('minweak').value||0,minL=+$('lvmin').value||0,cfOnly=$('cfonly').checked;
+  $('tbl').classList.toggle('nots',!$('tson').checked);
+  let rows=last.filter(t=>t.a);
+  rows.forEach(t=>{t.cxs=cxSteps(t.a,minW,minL);});
+  const cnt=g=>rows.filter(t=>t.a.grade===g),cA=cnt('A'),cB=cnt('B'),cW=cnt('W'),cX=rows.filter(t=>t.cxs.ok);
+  const cTop=cA.filter(t=>t.a.s>0).length,cBot=cA.length-cTop;
+  rows=rows.filter(t=>GR[t.a.grade]>=need).filter(t=>t.a.score>=min);
+  if(cfOnly)rows=rows.filter(t=>t.cxs.ok);
+  const CMP={
+    pct:(a,b)=>Math.abs(b.pct)-Math.abs(a.pct),
+    trend:(a,b)=>b.a.cx.ts.score-a.a.cx.ts.score,
+    money:(a,b)=>b.a.cx.mn.qv-a.a.cx.mn.qv,
+    lvl:(a,b)=>(b.a.cx.lvD?b.a.cx.lvD.eff100:-1)-(a.a.cx.lvD?a.a.cx.lvD.eff100:-1),
+    score:(a,b)=>(b.cxs.ok-a.cxs.ok)||(GR[b.a.grade]-GR[a.a.grade])||b.a.score-a.a.score};
+  rows.sort(CMP[sort]||CMP.score);
+  shown=rows;
+  setSt(`<span><span class="chip">${last.length} ارز با حرکت قوی از ${totalSyms} جفت</span><span class="chip ac">تأیید برگشت کامل: ${cX.length}</span><span class="chip ac">کامل: ${cA.length} (سقف ${cTop} · کف ${cBot})</span><span class="chip">محتمل: ${cB.length}</span><span class="chip">هشدار اولیه: ${cW.length}</span>${failN?`<span class="chip dn">${failN} ارز دریافت نشد</span>`:''}${levelFailN?`<span class="chip dn">دادهٔ سطوح ${levelFailN} ارز ناقص است</span>`:''}آخرین به‌روزرسانی: ${lastTime}</span><span id="cd"></span>`);
+  const vm=$('vm').value,card=vm!=='table';
+  $('tw').style.display=card?'none':'';$('cards').style.display=card?'':'none';$('cards').classList.toggle('nots',!$('tson').checked);
+  if(!rows.length){
+    const msg=cfOnly?'هیچ ارزی هنوز هر سه شرط «ضعف شدید ← سطح روزانه/هفتگی ← کندل برگشتی قوی» را با هم ندارد. این حالت نادر است؛ می‌توانید «حداقل ضعف حرکت» یا «حداقل درجه سطح» را کم کنید، یا بازه حرکت و تعداد ارز را بیشتر کنید.':'با این تنظیمات ارزی پیدا نشد. فیلتر «نمایش» را روی «همه» یا «هشدار اولیه» بگذارید، یا درصد تغییر را کمتر کنید.';
+    $('rows').innerHTML=`<tr><td colspan="11" class="mut">${msg}</td></tr>`;$('cards').innerHTML=`<div class="empty">${msg}</div>`;return;}
+  const html=rows.map((t,i)=>{
+    const a=t.a,top=a.s>0,base=t.s.replace('USDT',''),x=a.cx,ts=x.ts;
+    const lv=a.lvl?`${a.lvl.z.type==='R'?'مقاومت':'حمایت'} ${a.lvl.z.name} <span dir="ltr">${fmt(a.lvl.z.L)}</span>${a.lvl.conf?` <small>(+${a.lvl.conf} تلاقی)</small>`:''}<br><small>${stTxt(a.lvl)}</small>`:'<span class="mut">سطح معتبری تا ۱۵٪ نیست</span>';
+    const cd=a.best?`<b>${pname(a.best.k,a.s)}</b><br><small>${ageTxt(a.best)}${a.best.ext?'':' · خارج از '+(top?'سقف':'کف')+' محلی'}</small>`:'<span class="mut">—</span>';
+    const steps=t.cxs.s.map((ok,k)=>`<span class="stp${ok?' ok':''}">${ok?'✓':'○'} ${STEPS[k]}</span>`).join('');
+    const nw=t.isNew?'<span class="tag new">جدید</span>':'',vb=t.cxs.ok?'<span class="vb">تأیید برگشت ✅</span>':'';
+    const pos=`<span class="tag ${top?'dn':'up'}">${top?'سقف · بعد از رشد':'کف · بعد از ریزش'}</span>`;
+    const res=`${a.gl?`<span class="gb gb${a.grade}">${a.gl}</span>`:''}<span class="tag ${a.cls}">${a.text}</span>`;
+    const pc=`<span class="${t.pct>0?'up':'dn'}">${t.pct>0?'+':''}${t.pct.toFixed(2)}٪</span>`;
+    const tsHead=`<b class="${ts.score>=55?'ac':'mut'}">${ts.gl}</b> <span dir="ltr">${ts.score}/100</span><span class="bar"><i style="width:${ts.score}%"></i></span>`;
+    const tsSub=`<small>${top?'رشد':'ریزش'} ${(Math.abs(ts.net)*100).toFixed(1)}٪ در ${ts.nS} کندل</small><br>${mnTxt(a)}`;
+    const tr=`<tr class="${a.grade}${t.cxs.ok?' X':''}"><td><b>${base}</b>/USDT${nw}${vb}</td>
+    <td class="n ${t.pct>0?'up':'dn'}">${t.pct>0?'+':''}${t.pct.toFixed(2)}٪</td>
+    <td class="n">${fmt(t.p)}</td><td>${pos}</td><td>${lv}</td><td>${cd}</td>
+    <td class="n">${a.score}/100<span class="bar"><i style="width:${a.score}%"></i></span></td>
+    <td>${res}</td><td class="cx">${steps}<br>${dwTxt(a)}</td>
+    <td class="ts">${tsHead}<br>${tsSub}</td>
+    <td><button class="mini" data-i="${i}">جزئیات</button></td></tr>`;
+    const cardH=`<div class="card ${a.grade}${t.cxs.ok?' X':''}" data-card="${i}" tabindex="0" role="button" aria-label="جزئیات ${base}">
+      <div class="hd"><div><span class="nm">${base}</span><span class="mut">/USDT</span>${nw}${vb}</div><div class="pr"><b>${pc}</b><br><small class="mut">${fmt(t.p)}</small></div></div>
+      <div class="tags">${pos}${res}</div>
+      <div class="row2"><div class="sec"><span class="lb">${top?'مقاومت':'حمایت'} (کف/سقف)</span>${lv}</div><div class="sec"><span class="lb">کندل برگشتی</span>${cd}</div></div>
+      <div class="sec"><span class="lb">امتیاز برگشت</span><span dir="ltr">${a.score}/100</span><span class="bar"><i style="width:${a.score}%"></i></span></div>
+      <div class="sec"><span class="lb">مسیر تأیید برگشت</span>${steps}<br>${dwTxt(a)}</div>
+      <div class="sec ts"><span class="lb">قدرت روند و جریان پول</span>${tsHead}<br>${tsSub}</div>
+      <button class="mini go" data-i="${i}" tabindex="-1">جزئیات و نمودار</button></div>`;
+    return{tr,cardH};
+  });
+  $('rows').innerHTML=card?'':html.map(h=>h.tr).join('');
+  $('cards').innerHTML=card?html.map(h=>h.cardH).join(''):'';
+}
+function stTxt(l){
+  const d=(Math.abs(l.dist)*100).toFixed(1);
+  return {sweep:'شکست کاذب — سایه رد شد و برگشت',touch:'برخورد به محدوده',near:`نزدیک (${d}٪ فاصله)`,past:'لمس شد و قیمت فاصله گرفته',far:`دور (${d}٪ فاصله)`}[l.st]+` · قدرت ${l.z.strength}٪`;
+}
+function ageTxt(b){return b.age===0?'⏳ در حال شکل‌گیری':b.age===1?'آخرین کندل بسته‌شده':'۲ کندل پیش';}
+
+/* ---------- نمودار کوچک ---------- */
+function chartSVG(a){
+  const ch=a.chart,K=ch.k,n=K.length,W=560,H=240,pr=64,pt=12,pb=12,z=ch.z;
+  let lo=Math.min(...K.map(x=>x[2])),hi=Math.max(...K.map(x=>x[1]));
+  if(z){lo=Math.min(lo,z.lo);hi=Math.max(hi,z.hi);}
+  const pad=(hi-lo)*.05;lo-=pad;hi+=pad;
+  const y=p=>pt+(hi-p)/(hi-lo)*(H-pt-pb),st=(W-pr)/n,bw=Math.max(2,st*.62);
+  let g='';
+  if(z){const y1=y(z.hi),y2=y(z.lo);
+    g+=`<rect x="0" y="${y1}" width="${W-pr}" height="${Math.max(2,y2-y1)}" fill="var(--ac)" opacity=".22"/>`
+      +`<text x="4" y="${(a.s>0?y1-4:y2+11).toFixed(1)}" font-size="10" fill="var(--ac)">${z.label}</text>`
+      +`<text x="${W-pr+4}" y="${y1+3}" font-size="9" fill="var(--ac)">${fmt(z.hi)}</text><text x="${W-pr+4}" y="${y2+3}" font-size="9" fill="var(--ac)">${fmt(z.lo)}</text>`;}
+  K.forEach((c,i)=>{
+    const x=i*st+st/2,col=c[3]>=c[0]?'var(--up)':'var(--dn)';
+    g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y(c[1]).toFixed(1)}" y2="${y(c[2]).toFixed(1)}" stroke="${col}"/>`
+      +`<rect x="${(x-bw/2).toFixed(1)}" y="${y(Math.max(c[0],c[3])).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(y(c[0])-y(c[3]))).toFixed(1)}" fill="${col}"${i===n-1&&ch.forming?' opacity=".5"':''}/>`;
+  });
+  if(ch.sig>=0){const c=K[ch.sig],x=ch.sig*st+st/2;
+    g+=a.s>0?`<polygon points="${x-5},${y(c[1])-11} ${x+5},${y(c[1])-11} ${x},${y(c[1])-3}" fill="var(--ac)"/>`
+             :`<polygon points="${x},${y(c[2])+3} ${x-5},${y(c[2])+11} ${x+5},${y(c[2])+11}" fill="var(--ac)"/>`;}
+  const py=y(ch.price);
+  g+=`<line x1="0" x2="${W-pr}" y1="${py}" y2="${py}" stroke="var(--mut)" stroke-dasharray="3 3" opacity=".7"/><text x="${W-pr+4}" y="${py+3}" font-size="10" fill="var(--tx)">${fmt(ch.price)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr;display:block;margin:8px 0" direction="ltr" role="img" aria-label="نمودار کندل‌ها">${g}</svg>`;
+}
+const kv=(k,v)=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`;
+
+function cxCard(t){
+  const a=t.a,x=a.cx,top=a.s>0,sc=t.cxs,nm=top?'مقاومت':'حمایت',tk=ok=>ok?'✓':'○',z=x.lvD?x.lvD.z:null,g=x.lvD?LVG(x.lvD.eff100):null;
+  const bar=v=>`<span class="bar"><i style="width:${v}%"></i></span>`;
+  let h=`<h3>مسیر تأیید برگشت کامل</h3><div class="vd ${sc.ok?(top?'dn':'up'):'mut'}">${sc.ok?(top?'تأیید شد — سقف با کندل برگشتی قوی (احتمال برگشت به پایین)':'تأیید شد — کف با کندل برگشتی قوی (احتمال برگشت به بالا)'):'هنوز هر سه شرط برقرار نیست'}</div>`;
+  h+=kv(tk(sc.s[0])+' ۱) ضعف شدید حرکت',x.weak.score+' از ۱۰۰ — '+x.weak.gl)
+   +kv(tk(sc.s[1])+' ۲) رسیدن به '+nm+' روزانه/هفتگی',z?`${z.name} · ${STT[x.lvD.st]} · درجه ${g.t}`:'سطحی در ۱۵٪ قیمت نیست')
+   +kv(tk(sc.s[2])+' ۳) کندل برگشتی قوی روی سطح',x.cdl?`${pname(x.cdl.k,a.s)} · کیفیت ${Math.round(x.cdl.q)}٪${x.atLvl?'':' · روی سطح روزانه/هفتگی نیست'}`:'کندل برگشتیِ بسته‌شده‌ای نیست');
+  h+=`<h3>حرکت</h3>`+kv('اندازه حرکت',x.legOK?`${(x.legPct*100).toFixed(1)}٪ در ${x.nLeg} کندل ${TFTXT[a.ctf]}`:'حرکت مشخصی (قله و کف واضح) پیدا نشد')
+   +(x.legOK?kv('فاصله از '+(top?'قله':'کف')+' حرکت',x.pkAge===0?'همین کندل':x.pkAge+' کندل پیش')+kv('برگشت از '+(top?'قله':'کف'),x.retrAtr.toFixed(2)+' برابر ATR'):'');
+  const p=x.weak.parts;
+  h+=`<h3>ضعف حرکت: ${x.weak.score} از ۱۰۰ — ${x.weak.gl}</h3>`+kv('کوچک شدن بدنه کندل‌های هم‌جهت',p.body+' از ۲۵')+kv('افت حجم نسبت به خود حرکت',p.vol+' از ۲۰')+kv('RSI (اشباع و افت)',p.rsi+' از ۲۰')+kv('MACD',p.macd+' از ۱۵')+kv('سایه مخالف جهت حرکت',p.wick+' از ۱۰')+kv('توقف پیشروی قیمت',p.stall+' از ۱۰');
+  h+=`<h3>${nm} روزانه/هفتگی</h3>`;
+  if(z){const l=x.lvD;
+    h+=kv('سطح',`${nm} ${z.name}`)+kv('محدوده',`<span dir="ltr">${fmt(z.lo)} – ${fmt(z.hi)}</span>`)+kv('وضعیت',STT[l.st]+(l.st==='far'||l.st==='near'?` (${(Math.abs(l.dist)*100).toFixed(1)}٪ فاصله)`:''))
+     +kv('درجه قدرت',`<b>${g.t}</b> — ${l.eff100} از ۱۰۰${bar(l.eff100)}`)+kv('تعداد برخورد / برگشت',`${z.touches} / ${z.rej}`)
+     +kv('میانگین واکنش قبلی',z.rej?(z.avgRx*100).toFixed(1)+'٪':'—')+kv('آخرین برگشت',z.lastAgo==null?'—':(z.lastAgo===0?'کندل آخر':z.lastAgo+(z.tf==='1w'?' هفته':' روز')+' پیش'))
+     +(l.conf?kv('تلاقی با سطوح دیگر',l.conf+' سطح'):'');
+  }else h+=kv('وضعیت','سطح روزانه/هفتگی معتبری در ۱۵٪ قیمت پیدا نشد');
+  const T=x.ts,m=x.mn,tp=T.parts;
+  h+=`<h3>قدرت روند: ${T.score} از ۱۰۰ — ${T.gl}</h3>`+kv('تمیزی حرکت (کارایی)',tp.er+' از ۲۵ · '+T.er.toFixed(2))+kv('اندازه نسبت به نوسان',tp.size+' از ۲۵ · '+T.sizeZ.toFixed(1)+' برابر')+kv('سهم کندل‌های هم‌جهت',tp.dir+' از ۱۰ · '+Math.round(T.dirSh*100)+'٪')+kv('افزایش حجم',tp.vol+' از ۲۰')+kv('جریان خرید/فروش آگرسیو',tp.flow+' از ۲۰');
+  h+=`<h3>حجم پول در حرکت: ${m.gl}</h3>`+kv('مجموع معامله در حرکت',fmtU(m.qv)+' USDT')+kv('نسبت به حجم معمول',m.known?m.mul.toFixed(1)+' برابر':'نامشخص (داده کم)');
+  if(m.hasFlow)h+=kv(top?'سهم خرید آگرسیو':'سهم فروش آگرسیو',Math.round(m.share*100)+'٪')+kv('جریان خالص (خرید − فروش)',`<span dir="ltr" class="${m.net>=0?'up':'dn'}">${m.net>=0?'+':''}${fmtU(m.net)} USDT</span>`);
+  return h;
+}
+function openCard(i){
+  const t=shown[i],a=t.a,top=a.s>0,base=t.s.replace('USDT','');
+  $('dt').innerHTML=`${base}/USDT <span class="${t.pct>0?'up':'dn'}" dir="ltr">${t.pct>0?'+':''}${t.pct.toFixed(2)}٪</span>`;
+  let h=`<div class="vd ${a.cls}">${a.text}</div>`+chartSVG(a)
+   +`<div class="mut" style="font-size:12px">۶۰ کندل ${TFTXT[a.ctf]} · مثلث = کندل برگشتی · ناحیه زرد = ${top?'مقاومت':'حمایت'}</div>`;
+  h+='<h3>قیمت</h3>'+kv('قیمت فعلی',`<span dir="ltr">${fmt(t.p)}</span>`)+kv('تغییر در بازه',`<span dir="ltr" class="${t.pct>0?'up':'dn'}">${t.pct>0?'+':''}${t.pct.toFixed(2)}٪</span>`);
+  h+=`<h3>${top?'مقاومت':'حمایت'} (کف/سقف)</h3>`;
+  if(a.lvl){const l=a.lvl,z=l.z;
+    h+=kv('سطح',`${z.type==='R'?'مقاومت':'حمایت'} ${z.name}`)+kv('محدوده',`<span dir="ltr">${fmt(z.lo)} – ${fmt(z.hi)}</span>`)+kv('وضعیت',stTxt(l).split(' · ')[0])
+     +kv('تعداد برخورد / برگشت',`${z.touches} / ${z.rej}`)+kv('قدرت سطح',z.strength+'٪<span class="bar"><i style="width:'+z.strength+'%"></i></span>')
+     +(l.conf?kv('تلاقی با سطوح تایم‌های دیگر',l.conf+' سطح'):'');
+  }else h+=kv('وضعیت','سطح معتبری در ۱۵٪ قیمت پیدا نشد');
+  h+='<h3>کندل برگشتی</h3>';
+  if(a.best){const b=a.best;h+=kv('الگو',pname(b.k,a.s))+kv('زمان',ageTxt(b))+kv('در '+(top?'سقف':'کف')+' محلی',b.ext?'بله':'خیر (اعتبار کاهش یافته)')+kv('کیفیت الگو',Math.round(b.qf)+'٪')+kv('حجم نسبت به میانگین',a.vr.toFixed(1)+' برابر');}
+  else h+=kv('الگو','کندل برگشتی در ۳ کندل آخر دیده نشد');
+  h+=`<h3>اندیکاتورها (کندل ${TFTXT[a.ctf]})</h3>`+kv('RSI فعلی',a.rsiNow.toFixed(1))+kv(top?'بیشترین RSI در ۱۰ کندل اخیر':'کمترین RSI در ۱۰ کندل اخیر',a.rsiExt.toFixed(1))
+   +kv('MACD',a.macdTxt)+kv('افت شتاب حرکت',a.mom+'٪')+kv('واگرایی RSI',a.div?'دارد':'ندارد')+kv('نوسان (ATR)',(a.atrPct*100).toFixed(2)+'٪');
+  const p=a.parts;
+  h+=`<h3>امتیاز برگشت: ${a.score} از ۱۰۰</h3>`+kv('برخورد به سطح',p.lvl+' از ۳۰')+kv('کندل برگشتی',p.cdl+' از ۳۰')+kv('خستگی حرکت (RSI، MACD، شتاب، واگرایی)',p.exh+' از ۲۵')+kv('حجم کندل',p.vol+' از ۱۰')+kv('شدت حرکت قبلی',p.mov+' از ۵');
+  h+=cxCard(t);
+  h+=`<h3>تأیید لحظه‌ای (فیوچرز)</h3><button class="mini" id="livebtn" data-live="${i}">بررسی لحظه‌ای قیمت و کندل</button><div id="live"></div>`;
+  $('db').innerHTML=h;
+  $('df').innerHTML=`<a href="https://www.binance.com/en/trade/${base}_USDT" target="_blank" rel="noopener">باز کردن در بایننس</a>`;
+  $('dlg').showModal();
+}
+
+
+/* ---------- تأیید لحظه‌ای با داده‌ی فیوچرز (کندل بسته‌شده، قیمت تازه، اسپرد) ---------- */
+const FAPI='https://fapi.binance.com/fapi/v1/';
+let liveCtl=null,liveExp=null;
+async function fut(path,signal){
+  const r=await fetch(FAPI+path,{signal,cache:'no-store'});
+  if(r.status===400){const e=new Error('nosym');e.nosym=true;throw e;}
+  if(!r.ok)throw new Error('Futures HTTP '+r.status);
+  return r.json();
+}
+function closedStrict(rows,iv,now,need){
+  if(!Array.isArray(rows))throw new Error('bad');
+  const lastClose=Math.floor(now/iv)*iv-1;
+  const closed=rows.filter(r=>Array.isArray(r)&&+r[6]<=lastClose).slice(-need);
+  if(closed.length<need)throw new Error('missing');
+  return closed.map((r,i)=>{
+    const[ot,o,h,l,c,v,ct]=r.map(Number);
+    if(ct!==lastClose-(need-1-i)*iv||ot!==ct+1-iv||![o,h,l,c,v].every(Number.isFinite)||l<=0||v<0||l>Math.min(o,c)||h<Math.max(o,c))throw new Error('invalid');
+    return{o,h,l,c,v};
+  });
+}
+async function liveCheck(i){
+  const t=shown[i],a=t.a,s=a.s,top=s>0,iv=TFMS[a.ctf],box=$('live');
+  liveCtl&&liveCtl.abort();clearTimeout(liveExp);
+  const ctl=new AbortController();liveCtl=ctl;const to=setTimeout(()=>ctl.abort(),12000);
+  box.innerHTML='<p class="mut">در حال دریافت کندل‌ها و قیمت فعلی فیوچرز…</p>';
+  try{
+    const q='symbol='+encodeURIComponent(t.s);
+    const xIv=a.ctf==='4h'?'1d':a.ctf==='1h'?'4h':'1h',xMs={'1h':36e5,'4h':144e5,'1d':864e5}[xIv];
+    const[rawC,rawX,book,tm]=await Promise.all([fut(`klines?${q}&interval=${a.ctf}&limit=46`,ctl.signal),fut(`klines?${q}&interval=${xIv}&limit=46`,ctl.signal),fut('ticker/bookTicker?'+q,ctl.signal),fut('time',ctl.signal)]);
+    const now=tm.serverTime,bid=+book.bidPrice,ask=+book.askPrice;
+    if(!Number.isSafeInteger(now)||book.symbol!==t.s||!Number.isSafeInteger(book.time)||book.time>now||now-book.time>5000||![bid,ask].every(Number.isFinite)||bid<=0||ask<bid)throw new Error('quote');
+    const C=closedStrict(rawC,iv,now,40),X=closedStrict(rawX,xMs,now,30);
+    const cs=candleScan(C,s),atr=cs.atr,mid=(bid+ask)/2,z=a.lvl&&['sweep','touch','near','past'].includes(a.lvl.st)?a.lvl.z:null;
+    const lastC=C[C.length-1].c;
+    const levelOk=!!z&&(top?(ask<=z.hi*1.003&&lastC<=z.hi*1.003):(bid>=z.lo*.997&&lastC>=z.lo*.997));
+    const candleOk=!!cs.best;
+    const entryOk=candleOk&&(top?(bid>=cs.sigClose-.4*atr&&ask<=cs.sigHigh):(ask<=cs.sigClose+.4*atr&&bid>=cs.sigLow));
+    const spread=(ask-bid)/mid,spreadOk=spread<=.001&&ask-bid<=.1*atr;
+    const volOk=candleOk&&cs.vr>=1.5;
+    const rsiX=rsiArr(X.map(x=>x.c))[X.length-1],ctxOk=top?rsiX>=60:rsiX<=40;
+    const checks=[
+      [levelOk,z?`${top?'مقاومت':'حمایت'} ${a.lvl.z.name} هنوز معتبر است (شکسته نشده)`:'سطح معتبری برای این ارز پیدا نشد'],
+      [candleOk,candleOk?`${pname(cs.best.k,s)} روی کندل‌های بسته‌شده فیوچرز تأیید شد`:`${top?'کندل ریزشی':'کندل صعودی'} در ۲ کندل بسته‌شده آخر دیده نشد`],
+      [entryOk,'قیمت لحظه‌ای هنوز در محدوده ورود است (نه خیلی دور، نه سطح ابطال شکسته)'],
+      [spreadOk,'اسپرد خرید و فروش در حد مجاز ('+(spread*100).toFixed(3)+'٪)'],
+      [volOk,'حجم کندل سیگنال ≥ ۱٫۵ برابر میانگین (اختیاری، برای قدرت بیشتر)'],
+      [ctxOk,`RSI تایم بالاتر (${xIv}) ${rsiX.toFixed(0)} — ${top?'اشباع خرید':'اشباع فروش'} (اختیاری)`]
+    ];
+    const go=levelOk&&candleOk&&entryOk&&spreadOk;
+    box.innerHTML=`<div class="lvr ${go?(top?'dn':'up'):'mut'}">${go?(top?'شورت — سقف تأییدشده':'لانگ — کف تأییدشده'):'صبر — شروط ورود کامل نیست'}</div>`
+      +`<ul class="lv" style="padding:0;margin:6px 0">${checks.map(c=>`<li>${c[0]?'✓':'○'} ${c[1]}</li>`).join('')}</ul>`
+      +`<div class="mut" style="font-size:12px">زمان بررسی تهران ${new Date(now).toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran'})} · سطح از داده اسپات، کندل و قیمت از فیوچرز</div>`;
+    const valid=Math.max(1000,Math.min(15000-(now-book.time),iv-now%iv));
+    liveExp=setTimeout(()=>{const h=box.querySelector('.lvr');if(h){h.className='lvr mut';h.textContent='صبر — تحلیل منقضی شد، دوباره بررسی کنید';}},valid);
+  }catch(e){
+    box.innerHTML=e.nosym?'<p class="mut">قرارداد دائمی فیوچرز با این نماد پیدا نشد.</p>':'<p class="mut">داده فیوچرز نرسید، ناقص یا کهنه بود. دوباره تلاش کنید.</p>';
+  }finally{clearTimeout(to);}
+}
+
+/* ---------- آلارم ---------- */
+function beep(){try{const C=new(window.AudioContext||window.webkitAudioContext)();[0,.2].forEach((d,i)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=i?1100:800;o.connect(g);g.connect(C.destination);g.gain.setValueAtTime(.15,C.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+d+.16);o.start(C.currentTime+d);o.stop(C.currentTime+d+.17);});}catch(e){}}
+function alertKey(t,mode,minW,minL){
+  const a=t.a,base=[t.s,a.ctf,a.s].join('|');
+  if(mode==='X')return cxSteps(a,minW,minL).ok?base+'|X|'+a.cx.cdl.t:null;
+  if(GR[a.grade]<(mode==='B'?2:3))return null;
+  return base+'|'+a.grade+'|'+(a.best?'c:'+a.best.t:'l:'+(a.lvl?.z.L??'x'));
+}
+function notify(list){
+  beep();
+  if(window.Notification&&Notification.permission==='granted'){
+    for(const t of list){
+      try{
+        new Notification(`${t.s.replace('USDT','')} — ${$('alarmlvl').value==='X'?'تأیید برگشت کامل':t.a.gl}`,{body:`${t.a.text} · امتیاز ${t.a.score}/100`});
+      }catch(e){console.warn('Browser notification failed',e);}
+    }
+  }
+}
+
+/* ---------- رویدادها و ذخیره تنظیمات ---------- */
+const SCANIDS=['tf','ctf','mode','th','vol','topn'],VIEWIDS=['flt','minsc','sort','alarmlvl','lvmin','minweak','vm'],CHKIDS=['alarm','cfonly','tson'];
+function save(){try{const o={};[...SCANIDS,...VIEWIDS].forEach(k=>o[k]=$(k).value);CHKIDS.forEach(k=>o[k]=$(k).checked);localStorage.setItem(SKEY,JSON.stringify(o));}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o){[...SCANIDS,...VIEWIDS].forEach(k=>{if(o[k]!=null)$(k).value=o[k];});CHKIDS.forEach(k=>{if(o[k]!=null)$(k).checked=!!o[k];});}if(o&&o.vm==null)$('flt').value='mid';}catch(e){}
+$('go').onclick=()=>{if(busy){cancel=true;pending=false;}else scan();};
+SCANIDS.forEach(id=>$(id).addEventListener('change',()=>{save();scan();}));
+VIEWIDS.forEach(id=>$(id).addEventListener('input',()=>{save();view();}));
+$('alarm').addEventListener('change',()=>{save();if($('alarm').checked&&window.Notification&&Notification.permission==='default')Notification.requestPermission();});
+['cfonly','tson'].forEach(id=>$(id).addEventListener('change',()=>{save();view();}));
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'ادامه خودکار':'توقف خودکار';};
+$('cards').addEventListener('click',e=>{const c=e.target.closest('[data-card]');if(c)openCard(+c.dataset.card);});
+$('cards').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-card]')){e.preventDefault();openCard(+e.target.dataset.card);}});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openCard(+b.dataset.i);});
+$('cl').onclick=()=>$('dlg').close();
+$('db').addEventListener('click',e=>{const b=e.target.closest('button[data-live]');if(b)liveCheck(+b.dataset.live);});
+$('dlg').addEventListener('close',()=>{liveCtl&&liveCtl.abort();clearTimeout(liveExp);});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
+setInterval(()=>{
+  const el=$('cd');if(el)el.textContent=busy?'':paused?'اسکن خودکار متوقف است':`اسکن بعدی تا ${left} ثانیه`;
+  if(paused||busy)return;if(--left<=0)scan();
+},1000);
+scan();
+</script>
+</body></html>
